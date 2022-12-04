@@ -8,15 +8,11 @@ namespace Game.UI
     {
         [SerializeField] public Camera Camera;
         [SerializeField] public Canvas Canvas;
-        [SerializeField] public AudioSource Audio;
-        [SerializeField] public GameObject PrefabEffect;
 
         [Space]
         [SerializeField] private Transform _parentLayerDefault;
         [SerializeField] private Transform _parentLayerOverlay;
         [SerializeField] private Transform _parentLayerWindow;
-        
-        public RectTransform PaintArea { get; set; }
 
         public Transform GetParentUI(CanvasLayer layer)
         {
