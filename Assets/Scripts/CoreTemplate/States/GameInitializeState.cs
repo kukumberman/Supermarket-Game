@@ -20,7 +20,10 @@ namespace Game.States
             _context.Install(GameModel.Load(_config));
             _context.ApplyInstall();
 
-            GameState next = null;
+            _context.Install(new InputManager());
+            _context.ApplyInstall();
+
+            GameState next = new GameplayState();
             _gameStateManager.SwitchToState(next);
         }
 

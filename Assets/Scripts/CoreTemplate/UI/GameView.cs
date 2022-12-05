@@ -14,6 +14,14 @@ namespace Game.UI
         [SerializeField] private Transform _parentLayerOverlay;
         [SerializeField] private Transform _parentLayerWindow;
 
+        [Space]
+
+        [SerializeField]
+        public JoystickView MoveJoystick;
+
+        [SerializeField]
+        public InvisibleJoystickView InvisibleJoystick;
+
         public Transform GetParentUI(CanvasLayer layer)
         {
             switch (layer)
