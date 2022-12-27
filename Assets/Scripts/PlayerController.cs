@@ -16,7 +16,7 @@ public class PlayerController
 
     public void Move(Vector3 velocity)
     {
-        _view.transform.Translate(velocity, Space.Self);
+        _view.CharacterController.Move(velocity);
     }
 
     public void SetRotationEuler(float pitch, float yaw)

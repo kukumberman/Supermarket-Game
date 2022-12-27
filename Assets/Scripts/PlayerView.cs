@@ -7,4 +7,7 @@ public class PlayerView : MonoBehaviour
 
     [SerializeField]
     public Camera Camera;
+
+    [SerializeField]
+    public CharacterController CharacterController;
 }

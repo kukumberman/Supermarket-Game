@@ -1,17 +1,17 @@
 using Game.Core;
 using Game.Level;
+using Game.Managers;
 using Game.States;
 using Injection;
 using UnityEngine;
 
-public class GameplayState : GameState
+public sealed class GameplayState : GameState
 {
-    private const KeyCode ChangeInputKey = KeyCode.Q;
-    private const KeyCode PickupItemKey = KeyCode.F;
-
+    [Inject] private Context _context;
     [Inject] private LevelView _levelView;
     [Inject] private InputManager _inputManager;
     [Inject] private Timer _timer;
+    [Inject] private HudManager _hudManager;
 
     private Vector3 _moveDirection;
     private Vector3 _velocity;
@@ -21,13 +21,8 @@ public class GameplayState : GameState
     //test
     private float _speed = 2;
 
-    private float _pickupDistance = 2;
-    private PickableItemView _pickableItemTarget;
-
     private PlayerController _player;
-
-    private Vector3 _screenCenter;
-    private Ray _ray;
+    private PickupManager _pickupManager;
 
     //test
     private bool _isMouseLocked = false;
@@ -37,44 +32,85 @@ public class GameplayState : GameState
 
     public override void Initialize()
     {
+        _inputManager.OnInputTypeChanged += InputManager_OnInputTypeChanged;
+
         _inputManager.SetInputType(_inputTypes[_currentInputTypeIndex]);
 
         _player = new PlayerController(_levelView.PlayerView);
+        _pickupManager = new PickupManager();
+
+        _context.Install(_player);
+        _context.Install(_pickupManager);
+        _context.ApplyInstall();
+
+        _pickupManager.Init();
 
         _timer.TICK += Timer_TICK;
     }
 
     public override void Dispose()
     {
+        _inputManager.OnInputTypeChanged -= InputManager_OnInputTypeChanged;
+
         _timer.TICK -= Timer_TICK;
     }
 
     private void Timer_TICK()
     {
-        if (Input.GetKeyDown(ChangeInputKey))
+        _pickupManager.HandlePickup();
+
+        if (Input.GetKeyDown(InputManager.ChangeInputKey))
         {
             _currentInputTypeIndex = (_currentInputTypeIndex + 1) % _inputTypes.Length;
 
             _inputManager.SetInputType(_inputTypes[_currentInputTypeIndex]);
         }
 
-        _inputManager.DoUpdate();
+        if (Input.GetKeyDown(InputManager.PickupItemKey))
+        {
+            _pickupManager.TryPickup();
+        }
+
+        if (Input.GetKeyDown(InputManager.ToggleItemListKey))
+        {
+            ToggleShoppingListVisibility();
+        }
+
+        if (_inputManager.CurrentInputType == InputType.Keyboard)
+        {
+            _inputManager.UpdateKeyboardAndMouseValues();
+        }
 
         HandleMovement();
-        HandlePickup();
     }
 
-    //test
+    private void InputManager_OnInputTypeChanged()
+    {
+        if (_inputManager.CurrentInputType == InputType.Mobile)
+        {
+            _hudManager.ShowAdditional<MobileControlsMediator>();
+            _isMouseLocked = false;
+        }
+        else
+        {
+            _hudManager.HideAdditional<MobileControlsMediator>();
+            _isMouseLocked = true;
+        }
+
+        UpdateMouseState();
+    }
+
     private void UpdateMouseState()
     {
         Cursor.lockState = _isMouseLocked ? CursorLockMode.Locked : CursorLockMode.None;
-        Cursor.visible = _isMouseLocked;
+        Cursor.visible = !_isMouseLocked;
     }
 
     private void HandleMovement()
     {
         _moveDirection.x = _inputManager.Horizontal();
         _moveDirection.z = _inputManager.Vertical();
+        _moveDirection = _player.View.transform.TransformDirection(_moveDirection);
 
         _pitch -= _inputManager.MouseY();
         _yaw += _inputManager.MouseX();
@@ -87,39 +123,15 @@ public class GameplayState : GameState
         _player.SetRotationEuler(_pitch, _yaw);
     }
 
-    private void HandlePickup()
+    private void ToggleShoppingListVisibility()
     {
-        _screenCenter.x = Screen.width * 0.5f;
-        _screenCenter.y = Screen.height * 0.5f;
-
-        _ray = _player.View.Camera.ScreenPointToRay(_screenCenter);
-
-        _pickableItemTarget = null;
-
-        for (int i = 0, length = _levelView.PickableItems.Count; i < length; i++)
+        if (_hudManager.IsShowed<ShoppingListMediator>())
         {
-            var item = _levelView.PickableItems[i];
-
-            if (!item.gameObject.activeSelf)
-            {
-                continue;
-            }
-
-            if (item.Collider.Raycast(_ray, out var hit, _pickupDistance))
-            {
-                _pickableItemTarget = item;
-            }
+            _hudManager.HideAdditional<ShoppingListMediator>();
         }
-
-        if (Input.GetKeyDown(PickupItemKey))
+        else
         {
-            if (_pickableItemTarget != null)
-            {
-                _pickableItemTarget.gameObject.SetActive(false);
-            }
+            _hudManager.ShowAdditional<ShoppingListMediator>();
         }
-
-        var color = _pickableItemTarget != null ? Color.green : Color.red;
-        Debug.DrawLine(_ray.origin, _ray.origin + _ray.direction * _pickupDistance, color);
     }
 }

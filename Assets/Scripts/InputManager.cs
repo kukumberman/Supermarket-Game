@@ -1,5 +1,5 @@
+using System;
 using Game.Domain;
-using Game.UI;
 using Injection;
 using UnityEngine;
 
@@ -9,8 +9,14 @@ public enum InputType
     Keyboard,
 }
 
-public class InputManager
+public sealed class InputManager
 {
+    public const KeyCode PickupItemKey = KeyCode.F;
+    public const KeyCode ChangeInputKey = KeyCode.Q;
+    public const KeyCode ToggleItemListKey = KeyCode.Tab;
+
+    public event Action OnInputTypeChanged;
+
     private const string KeyboardHorizontalAxisName = "Horizontal";
     private const string KeyboardVerticalAxisName = "Vertical";
 
@@ -19,36 +25,36 @@ public class InputManager
 
     //todo - multiply axes by sensitivity (should be stored at GameModel and configured in game settings UI)
     [Inject] private GameModel _gameModel;
-    [Inject] private GameView _gameView;
 
     private InputType _inputType;
 
     private Vector2 _input;
     private Vector2 _mouse;
 
+    public InputType CurrentInputType => _inputType;
+
     public void SetInputType(InputType type)
     {
-        _inputType = type;
+        if (_inputType != type)
+        {
+            _inputType = type;
+            OnInputTypeChanged.SafeInvoke();
+        }
     }
 
-    public void DoUpdate()
+    public void UpdateKeyboardAndMouseValues()
     {
-        if (_inputType == InputType.Mobile)
-        {
-            _input.x = _gameView.MoveJoystick.Horizontal;
-            _input.y = _gameView.MoveJoystick.Vertical;
+        _input.x = Input.GetAxisRaw(KeyboardHorizontalAxisName);
+        _input.y = Input.GetAxisRaw(KeyboardVerticalAxisName);
 
-            _mouse.x = _gameView.InvisibleJoystick.Horizontal;
-            _mouse.y = _gameView.InvisibleJoystick.Vertical;
-        }
-        else
-        {
-            _input.x = Input.GetAxisRaw(KeyboardHorizontalAxisName);
-            _input.y = Input.GetAxisRaw(KeyboardVerticalAxisName);
+        _mouse.x = Input.GetAxisRaw(MouseHorizontalAxisName);
+        _mouse.y = Input.GetAxisRaw(MouseVerticalAxisName);
+    }
 
-            _mouse.x = Input.GetAxisRaw(MouseHorizontalAxisName);
-            _mouse.y = Input.GetAxisRaw(MouseVerticalAxisName);
-        }
+    public void SetJoystickValues(Vector2 input, Vector2 mouse)
+    {
+        _input = input;
+        _mouse = mouse;
     }
 
     public float Horizontal()
