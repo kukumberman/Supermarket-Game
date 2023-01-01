@@ -686,6 +686,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e51074331d3e5d4589005fc2145fe57, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  Speed: 5
   Head: {fileID: 963194228}
   Camera: {fileID: 963194227}
   CharacterController: {fileID: 582123636}

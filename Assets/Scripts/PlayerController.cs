@@ -9,6 +9,8 @@ public class PlayerController
 
     public PlayerView View => _view;
 
+    public float Speed => _view.Speed;
+
     public PlayerController(PlayerView view)
     {
         _view = view;

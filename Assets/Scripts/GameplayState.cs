@@ -18,9 +18,6 @@ public sealed class GameplayState : GameState
     private float _pitch;
     private float _yaw;
 
-    //test
-    private float _speed = 2;
-
     private PlayerController _player;
     private PickupManager _pickupManager;
 
@@ -117,7 +114,7 @@ public sealed class GameplayState : GameState
 
         _pitch = Mathf.Clamp(_pitch, -90, 90);
 
-        _velocity = _moveDirection * _speed * Time.deltaTime;
+        _velocity = _moveDirection * _player.Speed * Time.deltaTime;
 
         _player.Move(_velocity);
         _player.SetRotationEuler(_pitch, _yaw);
