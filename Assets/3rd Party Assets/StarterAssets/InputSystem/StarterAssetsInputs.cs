@@ -7,6 +7,9 @@ namespace StarterAssets
 {
 	public class StarterAssetsInputs : MonoBehaviour
 	{
+		[SerializeField]
+		private FirstPersonController _player;
+
 		[Header("Character Input Values")]
 		public Vector2 move;
 		public Vector2 look;
@@ -49,21 +52,25 @@ namespace StarterAssets
 		public void MoveInput(Vector2 newMoveDirection)
 		{
 			move = newMoveDirection;
+            _player.MoveInput(move);
 		} 
 
 		public void LookInput(Vector2 newLookDirection)
 		{
 			look = newLookDirection;
+            _player.LookInput(look);
 		}
 
 		public void JumpInput(bool newJumpState)
 		{
 			jump = newJumpState;
+            _player.JumpInput(jump);
 		}
 
 		public void SprintInput(bool newSprintState)
 		{
 			sprint = newSprintState;
+            _player.SprintInput(sprint);
 		}
 		
 		private void OnApplicationFocus(bool hasFocus)

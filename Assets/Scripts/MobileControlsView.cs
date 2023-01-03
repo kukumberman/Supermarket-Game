@@ -19,6 +19,7 @@ public sealed class MobileControlsView : BaseHudWithModel<MobileControlsViewMode
     public event Action OnPauseButtonClicked;
     public event Action OnPickupButtonClicked;
     public event Action OnGrabButtonClicked;
+    public event Action OnJumpButtonClicked;
     public event Action OnItemListButtonClicked;
     
     [SerializeField]
@@ -26,6 +27,9 @@ public sealed class MobileControlsView : BaseHudWithModel<MobileControlsViewMode
 
     [SerializeField]
     private Button _btnGrab;
+
+    [SerializeField]
+    private Button _btnJump;
 
     [SerializeField]
     private Button _btnPause;
@@ -43,6 +47,7 @@ public sealed class MobileControlsView : BaseHudWithModel<MobileControlsViewMode
     {
         _btnPickup.onClick.AddListener(ButtonPickupClickHandler);
         _btnGrab.onClick.AddListener(ButtonGrabClickHandler);
+        _btnJump.onClick.AddListener(ButtonJumpClickedHandler);
         _btnPause.onClick.AddListener(ButtonPauseClickHandler);
         _btnItemList.onClick.AddListener(ButtonItemListClickHandler);
     }
@@ -51,6 +56,7 @@ public sealed class MobileControlsView : BaseHudWithModel<MobileControlsViewMode
     {
         _btnPickup.onClick.RemoveListener(ButtonPickupClickHandler);
         _btnGrab.onClick.RemoveListener(ButtonGrabClickHandler);
+        _btnJump.onClick.RemoveListener(ButtonJumpClickedHandler);
         _btnPause.onClick.RemoveListener(ButtonPauseClickHandler);
         _btnItemList.onClick.RemoveListener(ButtonItemListClickHandler);
     }
@@ -82,6 +88,11 @@ public sealed class MobileControlsView : BaseHudWithModel<MobileControlsViewMode
         OnGrabButtonClicked.SafeInvoke();
     }
 
+    private void ButtonJumpClickedHandler()
+    {
+        OnJumpButtonClicked.SafeInvoke();
+    }
+
     private void ButtonItemListClickHandler()
     {
         OnItemListButtonClicked.SafeInvoke();
@@ -94,6 +105,7 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
     [Inject] private Timer _timer;
     [Inject] private HudManager _hudManager;
     [Inject] private PickupManager _pickupManager;
+    [Inject] private IPlayerController _player;
 
     private Vector2 _input;
     private Vector2 _mouse;
@@ -111,6 +123,7 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
 
         _view.OnPickupButtonClicked += View_OnPickupClicked;
         _view.OnGrabButtonClicked += View_OnGrabButtonClicked;
+        _view.OnJumpButtonClicked += View_OnJumpButtonClicked;
         _view.OnPauseButtonClicked += View_OnPauseClicked;
         _view.OnItemListButtonClicked += View_OnItemListButtonClicked;
         _timer.TICK += Timer_TICK;
@@ -123,6 +136,7 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
     {
         _view.OnPickupButtonClicked -= View_OnPickupClicked;
         _view.OnGrabButtonClicked -= View_OnGrabButtonClicked;
+        _view.OnJumpButtonClicked -= View_OnJumpButtonClicked;
         _view.OnPauseButtonClicked -= View_OnPauseClicked;
         _view.OnItemListButtonClicked -= View_OnItemListButtonClicked;
         _timer.TICK -= Timer_TICK;
@@ -156,6 +170,11 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
     private void View_OnGrabButtonClicked()
     {
         _pickupManager.TryGrab();
+    }
+
+    private void View_OnJumpButtonClicked()
+    {
+        _player.JumpInput(true);
     }
 
     private void View_OnItemListButtonClicked()

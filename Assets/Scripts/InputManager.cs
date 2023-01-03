@@ -15,6 +15,7 @@ public sealed class InputManager
     public const KeyCode ChangeInputKey = KeyCode.Q;
     public const KeyCode ToggleItemListKey = KeyCode.Tab;
     public const KeyCode GrabItemKey = KeyCode.E;
+    public const KeyCode JumpKey = KeyCode.Space;
 
     public event Action OnInputTypeChanged;
 

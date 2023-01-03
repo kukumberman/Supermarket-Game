@@ -13,12 +13,10 @@ public sealed class GameplayState : GameState
     [Inject] private Timer _timer;
     [Inject] private HudManager _hudManager;
 
-    private Vector3 _moveDirection;
-    private Vector3 _velocity;
-    private float _pitch;
-    private float _yaw;
+    private Vector2 _moveInput;
+    private Vector2 _lookInput;
 
-    private PlayerController _player;
+    private IPlayerController _player;
     private PickupManager _pickupManager;
 
     //test
@@ -33,10 +31,16 @@ public sealed class GameplayState : GameState
 
         _inputManager.SetInputType(_inputTypes[_currentInputTypeIndex]);
 
-        _player = new PlayerController(_levelView.PlayerView);
+        _player = _levelView.PlayerController.GetComponent<IPlayerController>();
+
+        if (_player == null)
+        {
+            Debug.LogError("LevelView.PlayerController gameObject should have component that implements IPlayerController interface");
+        }
+
         _pickupManager = new PickupManager();
 
-        _context.Install(_player);
+        _context.InstallByType(_player, typeof(IPlayerController));
         _context.Install(_pickupManager);
         _context.ApplyInstall();
 
@@ -83,6 +87,11 @@ public sealed class GameplayState : GameState
         if (_inputManager.CurrentInputType == InputType.Keyboard)
         {
             _inputManager.UpdateKeyboardAndMouseValues();
+
+            if (Input.GetKeyDown(InputManager.JumpKey))
+            {
+                _player.JumpInput(true);
+            }
         }
 
         HandleMovement();
@@ -117,19 +126,13 @@ public sealed class GameplayState : GameState
 
     private void HandleMovement()
     {
-        _moveDirection.x = _inputManager.Horizontal();
-        _moveDirection.z = _inputManager.Vertical();
-        _moveDirection = _player.View.transform.TransformDirection(_moveDirection);
+        _moveInput.x = _inputManager.Horizontal();
+        _moveInput.y = _inputManager.Vertical();
+        _player.MoveInput(_moveInput);
 
-        _pitch -= _inputManager.MouseY();
-        _yaw += _inputManager.MouseX();
-
-        _pitch = Mathf.Clamp(_pitch, -90, 90);
-
-        _velocity = _moveDirection * _player.Speed * Time.deltaTime;
-
-        _player.Move(_velocity);
-        _player.SetRotationEuler(_pitch, _yaw);
+        _lookInput.x = _inputManager.MouseX();
+        _lookInput.y = _inputManager.MouseY();
+        _player.LookInput(_lookInput);
     }
 
     private void ToggleShoppingListVisibility()

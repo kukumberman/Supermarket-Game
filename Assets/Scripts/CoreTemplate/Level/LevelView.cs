@@ -7,7 +7,7 @@ namespace Game.Level
     public sealed class LevelView : BehaviourComponent
     {
         [SerializeField]
-        public PlayerView PlayerView;
+        public GameObject PlayerController;
 
         [SerializeField]
         public LayerMask PickableItemLayerMask;

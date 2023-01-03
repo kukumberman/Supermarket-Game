@@ -5,11 +5,21 @@ using UnityEngine.InputSystem;
 
 namespace StarterAssets
 {
+	public sealed class PlayerInput
+    {
+		public Vector2 move;
+		public Vector2 look;
+		public bool jump;
+		public bool sprint;
+
+		public bool analogMovement;
+	}
+
 	[RequireComponent(typeof(CharacterController))]
 #if ENABLE_INPUT_SYSTEM && STARTER_ASSETS_PACKAGES_CHECKED
 	[RequireComponent(typeof(PlayerInput))]
 #endif
-	public class FirstPersonController : MonoBehaviour
+	public class FirstPersonController : MonoBehaviour, IPlayerController
 	{
 		[Header("Player")]
 		[Tooltip("Move speed of the character in m/s")]
@@ -51,6 +61,9 @@ namespace StarterAssets
 		[Tooltip("How far in degrees can you move the camera down")]
 		public float BottomClamp = -90.0f;
 
+		[SerializeField]
+		private Camera _camera;
+
 		// cinemachine
 		private float _cinemachineTargetPitch;
 
@@ -69,8 +82,7 @@ namespace StarterAssets
 		private PlayerInput _playerInput;
 #endif
 		private CharacterController _controller;
-		private StarterAssetsInputs _input;
-		private GameObject _mainCamera;
+		private PlayerInput _input = new PlayerInput();
 
 		private const float _threshold = 0.01f;
 
@@ -86,23 +98,15 @@ namespace StarterAssets
 			}
 		}
 
-		private void Awake()
-		{
-			// get a reference to our main camera
-			if (_mainCamera == null)
-			{
-				_mainCamera = GameObject.FindGameObjectWithTag("MainCamera");
-			}
-		}
+        public Camera Camera => _camera;
 
 		private void Start()
 		{
 			_controller = GetComponent<CharacterController>();
-			_input = GetComponent<StarterAssetsInputs>();
 #if ENABLE_INPUT_SYSTEM && STARTER_ASSETS_PACKAGES_CHECKED
 			_playerInput = GetComponent<PlayerInput>();
 #else
-			Debug.LogError( "Starter Assets package is missing dependencies. Please use Tools/Starter Assets/Reinstall Dependencies to fix it");
+			//Debug.LogWarning( "Starter Assets package is missing dependencies. Please use Tools/Starter Assets/Reinstall Dependencies to fix it");
 #endif
 
 			// reset our timeouts on start
@@ -134,11 +138,8 @@ namespace StarterAssets
 			// if there is an input
 			if (_input.look.sqrMagnitude >= _threshold)
 			{
-				//Don't multiply mouse input by Time.deltaTime
-				float deltaTimeMultiplier = IsCurrentDeviceMouse ? 1.0f : Time.deltaTime;
-				
-				_cinemachineTargetPitch += _input.look.y * RotationSpeed * deltaTimeMultiplier;
-				_rotationVelocity = _input.look.x * RotationSpeed * deltaTimeMultiplier;
+				_cinemachineTargetPitch -= _input.look.y * RotationSpeed;
+				_rotationVelocity = _input.look.x * RotationSpeed;
 
 				// clamp our pitch rotation
 				_cinemachineTargetPitch = ClampAngle(_cinemachineTargetPitch, BottomClamp, TopClamp);
@@ -264,5 +265,25 @@ namespace StarterAssets
 			// when selected, draw a gizmo in the position of, and matching radius of, the grounded collider
 			Gizmos.DrawSphere(new Vector3(transform.position.x, transform.position.y - GroundedOffset, transform.position.z), GroundedRadius);
 		}
-	}
+
+        public void MoveInput(Vector2 newMoveDirection)
+        {
+			_input.move = newMoveDirection;
+        }
+
+        public void LookInput(Vector2 newLookDirection)
+        {
+			_input.look = newLookDirection;
+        }
+
+        public void JumpInput(bool newJumpState)
+        {
+			_input.jump = newJumpState;
+        }
+
+        public void SprintInput(bool newSprintState)
+        {
+			_input.sprint = newSprintState;
+        }
+    }
 }

@@ -38,7 +38,7 @@ public sealed class PickupManager
     public event Action<bool> OnGrabStateChanged;
     public event Action<bool> OnPickupStateChanged;
 
-    [Inject] private PlayerController _player;
+    [Inject] private IPlayerController _player;
     [Inject] private LevelView _levelView;
     [Inject] private GameConfig _gameConfig;
 
@@ -68,7 +68,7 @@ public sealed class PickupManager
         _screenCenter.x = Screen.width * 0.5f;
         _screenCenter.y = Screen.height * 0.5f;
 
-        _ray = _player.View.Camera.ScreenPointToRay(_screenCenter);
+        _ray = _player.Camera.ScreenPointToRay(_screenCenter);
 
         if (!_isGrabbing)
         {

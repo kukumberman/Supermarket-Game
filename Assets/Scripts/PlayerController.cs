@@ -1,32 +1,51 @@
 using UnityEngine;
 
-public class PlayerController
+public sealed class PlayerController : MonoBehaviour, IPlayerController
 {
-    private readonly PlayerView _view;
+    [SerializeField]
+    private PlayerView _view;
 
     private Vector3 _headEuler;
     private Vector3 _bodyEuler;
 
-    public PlayerView View => _view;
+    private Vector3 _moveDirection;
+    private Vector3 _velocity;
+    private float _pitch;
+    private float _yaw;
 
-    public float Speed => _view.Speed;
+    public Camera Camera => _view.Camera;
 
-    public PlayerController(PlayerView view)
+    public void MoveInput(Vector2 newMoveDirection)
     {
-        _view = view;
+        _moveDirection.x = newMoveDirection.x;
+        _moveDirection.z = newMoveDirection.y;
+        _moveDirection = _view.transform.TransformDirection(_moveDirection);
+
+        _velocity = _moveDirection * _view.Speed * Time.deltaTime;
+        _view.CharacterController.Move(_velocity);
     }
 
-    public void Move(Vector3 velocity)
+    public void LookInput(Vector2 newLookDirection)
     {
-        _view.CharacterController.Move(velocity);
-    }
+        _pitch -= newLookDirection.y;
+        _yaw += newLookDirection.x;
 
-    public void SetRotationEuler(float pitch, float yaw)
-    {
-        _headEuler.x = pitch;
-        _bodyEuler.y = yaw;
+        _pitch = Mathf.Clamp(_pitch, -90, 90);
+
+        _headEuler.x = _pitch;
+        _bodyEuler.y = _yaw;
 
         _view.transform.eulerAngles = _bodyEuler;
         _view.Head.localEulerAngles = _headEuler;
+    }
+
+    public void JumpInput(bool newJumpState)
+    {
+
+    }
+
+    public void SprintInput(bool newSprintState)
+    {
+
     }
 }
