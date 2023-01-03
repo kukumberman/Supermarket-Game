@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 1560628013766419351}
   - component: {fileID: 6310411675062917906}
   - component: {fileID: 278227968554682996}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Apple
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -76,8 +76,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1d2f8f07b13e4bc4dac1a843a19ec976, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Collider: {fileID: 1560628013766419351}
   ItemType: 0
+  _rigidbody: {fileID: 6310411675062917906}
 --- !u!1 &1831029054451820090
 GameObject:
   m_ObjectHideFlags: 0

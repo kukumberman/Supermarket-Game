@@ -44,6 +44,9 @@ public sealed class PickupManager
     private Vector3 _screenCenter;
     private Ray _ray;
 
+    private bool _isGrabbing = false;
+    private float _grabDistance;
+
     private int _currentListIndex = 0;
 
     public readonly List<ItemToPickup> CurrentItemList = new List<ItemToPickup>();
@@ -56,10 +59,38 @@ public sealed class PickupManager
         FillItemList(cfgItems);
     }
 
+    public void DoUpdate()
+    {
+        _screenCenter.x = Screen.width * 0.5f;
+        _screenCenter.y = Screen.height * 0.5f;
+
+        _ray = _player.View.Camera.ScreenPointToRay(_screenCenter);
+
+        if (!_isGrabbing)
+        {
+            HandlePickup();
+        }
+    }
+
+    public void DoFixedUpdate()
+    {
+        if (_isGrabbing)
+        {
+            var targetPosition = _ray.GetPoint(_grabDistance);
+            _pickableItemTarget.MoveTowards(targetPosition);
+        }
+    }
+
     public void TryPickup()
     {
         if (_pickableItemTarget != null)
         {
+            if (_isGrabbing)
+            {
+                _pickableItemTarget.EndGrab();
+                _isGrabbing = false;
+            }
+
             _pickableItemTarget.gameObject.SetActive(false);
 
             var itemType = _pickableItemTarget.ItemType;
@@ -87,29 +118,60 @@ public sealed class PickupManager
         }
     }
 
-    public void HandlePickup()
+    public void TryGrab()
     {
-        _screenCenter.x = Screen.width * 0.5f;
-        _screenCenter.y = Screen.height * 0.5f;
+        _isGrabbing = !_isGrabbing;
 
-        _ray = _player.View.Camera.ScreenPointToRay(_screenCenter);
-
-        _pickableItemTarget = null;
-
-        for (int i = 0, length = _levelView.PickableItems.Count; i < length; i++)
+        if (_isGrabbing)
         {
-            var item = _levelView.PickableItems[i];
+            HandlePickup();
 
-            if (!item.gameObject.activeSelf)
+            if (_pickableItemTarget != null)
             {
-                continue;
+                _pickableItemTarget.BeginGrab();
             }
-
-            if (item.Collider.Raycast(_ray, out var hit, _pickupDistance))
+            else
             {
-                _pickableItemTarget = item;
+                _isGrabbing = false;
             }
         }
+        else
+        {
+            _pickableItemTarget.EndGrab();
+        }
+    }
+
+    private void HandlePickup()
+    {
+        _pickableItemTarget = null;
+        _grabDistance = 0;
+
+        if (Physics.Raycast(_ray, out var hit, _pickupDistance, _levelView.PickableItemLayerMask))
+        {
+            var candidate = hit.collider.gameObject;
+            
+            if (candidate.TryGetComponent<PickableItemView>(out var pickableItem))
+            {
+                _pickableItemTarget = pickableItem;
+                _grabDistance = hit.distance;
+            }
+        }
+        
+        //for (int i = 0, length = _levelView.PickableItems.Count; i < length; i++)
+        //{
+        //    var item = _levelView.PickableItems[i];
+
+        //    if (!item.gameObject.activeSelf)
+        //    {
+        //        continue;
+        //    }
+
+        //    if (item.Collider.Raycast(_ray, out var hit, _pickupDistance))
+        //    {
+        //        _pickableItemTarget = item;
+        //        _grabDistance = hit.distance;
+        //    }
+        //}
 
         var color = _pickableItemTarget != null ? Color.green : Color.red;
         Debug.DrawLine(_ray.origin, _ray.origin + _ray.direction * _pickupDistance, color);

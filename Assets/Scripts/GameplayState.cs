@@ -43,18 +43,20 @@ public sealed class GameplayState : GameState
         _pickupManager.Init();
 
         _timer.TICK += Timer_TICK;
+        _timer.FIXED_TICK += Timer_FIXED_TICK;
     }
 
     public override void Dispose()
     {
         _inputManager.OnInputTypeChanged -= InputManager_OnInputTypeChanged;
 
+        _timer.FIXED_TICK -= Timer_FIXED_TICK;
         _timer.TICK -= Timer_TICK;
     }
 
     private void Timer_TICK()
     {
-        _pickupManager.HandlePickup();
+        _pickupManager.DoUpdate();
 
         if (Input.GetKeyDown(InputManager.ChangeInputKey))
         {
@@ -68,6 +70,11 @@ public sealed class GameplayState : GameState
             _pickupManager.TryPickup();
         }
 
+        if (Input.GetKeyDown(InputManager.GrabItemKey))
+        {
+            _pickupManager.TryGrab();
+        }
+
         if (Input.GetKeyDown(InputManager.ToggleItemListKey))
         {
             ToggleShoppingListVisibility();
@@ -79,6 +86,11 @@ public sealed class GameplayState : GameState
         }
 
         HandleMovement();
+    }
+
+    private void Timer_FIXED_TICK()
+    {
+        _pickupManager.DoFixedUpdate();
     }
 
     private void InputManager_OnInputTypeChanged()

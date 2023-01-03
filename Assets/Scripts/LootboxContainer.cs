@@ -1,4 +1,7 @@
 using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 public sealed class LootboxContainer : MonoBehaviour
 {
@@ -14,15 +17,21 @@ public sealed class LootboxContainer : MonoBehaviour
     [ContextMenu(nameof(SpawnItems))]
     private void SpawnItems()
     {
+        // https://answers.unity.com/questions/630071/keeping-prefab-references-when-creating-an-object.html
+
         var container = transform;
 
         for (int i = 0; i < _spawnPoints.Length; i++)
         {
             var point = _spawnPoints[i];
-            var item = Instantiate(_prefab, point.position, point.rotation, container);
+
+#if UNITY_EDITOR
+            var item = PrefabUtility.InstantiatePrefab(_prefab, container) as PickableItemView;
+            item.transform.position = point.position;
+            item.transform.rotation = point.rotation;
+#endif
         }
     }
-
 
     [ContextMenu(nameof(DeleteItems))]
     private void DeleteItems()
