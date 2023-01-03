@@ -35,6 +35,9 @@ public sealed class PickupManager
     public event Action OnItemListGenerated;
     public event Action OnItemPickup;
 
+    public event Action<bool> OnGrabStateChanged;
+    public event Action<bool> OnPickupStateChanged;
+
     [Inject] private PlayerController _player;
     [Inject] private LevelView _levelView;
     [Inject] private GameConfig _gameConfig;
@@ -44,6 +47,7 @@ public sealed class PickupManager
     private Vector3 _screenCenter;
     private Ray _ray;
 
+    private bool _pickupAvailableLastFrame = false;
     private bool _isGrabbing = false;
     private float _grabDistance;
 
@@ -89,32 +93,17 @@ public sealed class PickupManager
             {
                 _pickableItemTarget.EndGrab();
                 _isGrabbing = false;
+
+                OnGrabStateChanged.SafeInvoke(false);
             }
 
             _pickableItemTarget.gameObject.SetActive(false);
 
-            var itemType = _pickableItemTarget.ItemType;
-            var candidate = CurrentItemList.Find(item => item.CfgItem.ItemType == itemType);
-            
-            if (candidate != null && !candidate.IsCompleted())
-            {
-                candidate.CurrentAmount += 1;
-            }
+            CheckForShoppingListProgress();
 
             OnItemPickup.SafeInvoke();
 
-            var allCompleted = CurrentItemList.All(item => item.IsCompleted());
-            if (allCompleted)
-            {
-                CurrentItemList.Clear();
-
-                _currentListIndex = (_currentListIndex + 1) % _gameConfig.ItemLists.Count;
-                var cfgItems = _gameConfig.ItemLists[_currentListIndex];
-
-                FillItemList(cfgItems);
-
-                OnItemListGenerated.SafeInvoke();
-            }
+            CheckIfShoppingListCompleted();
         }
     }
 
@@ -139,6 +128,13 @@ public sealed class PickupManager
         {
             _pickableItemTarget.EndGrab();
         }
+
+        OnGrabStateChanged.SafeInvoke(_isGrabbing);
+    }
+
+    public bool IsPickupAvailable()
+    {
+        return _pickableItemTarget != null;
     }
 
     private void HandlePickup()
@@ -156,22 +152,14 @@ public sealed class PickupManager
                 _grabDistance = hit.distance;
             }
         }
-        
-        //for (int i = 0, length = _levelView.PickableItems.Count; i < length; i++)
-        //{
-        //    var item = _levelView.PickableItems[i];
 
-        //    if (!item.gameObject.activeSelf)
-        //    {
-        //        continue;
-        //    }
+        var pickupAvailableCurrentFrame = IsPickupAvailable();
 
-        //    if (item.Collider.Raycast(_ray, out var hit, _pickupDistance))
-        //    {
-        //        _pickableItemTarget = item;
-        //        _grabDistance = hit.distance;
-        //    }
-        //}
+        if (pickupAvailableCurrentFrame != _pickupAvailableLastFrame)
+        {
+            _pickupAvailableLastFrame = pickupAvailableCurrentFrame;
+            OnPickupStateChanged.SafeInvoke(pickupAvailableCurrentFrame);
+        }
 
         var color = _pickableItemTarget != null ? Color.green : Color.red;
         Debug.DrawLine(_ray.origin, _ray.origin + _ray.direction * _pickupDistance, color);
@@ -187,6 +175,33 @@ public sealed class PickupManager
                 CurrentAmount = 0
             };
             CurrentItemList.Add(item);
+        }
+    }
+
+    private void CheckForShoppingListProgress()
+    {
+        var itemType = _pickableItemTarget.ItemType;
+        var candidate = CurrentItemList.Find(item => item.CfgItem.ItemType == itemType);
+
+        if (candidate != null && !candidate.IsCompleted())
+        {
+            candidate.CurrentAmount += 1;
+        }
+    }
+
+    private void CheckIfShoppingListCompleted()
+    {
+        var allCompleted = CurrentItemList.All(item => item.IsCompleted());
+        if (allCompleted)
+        {
+            CurrentItemList.Clear();
+
+            _currentListIndex = (_currentListIndex + 1) % _gameConfig.ItemLists.Count;
+            var cfgItems = _gameConfig.ItemLists[_currentListIndex];
+
+            FillItemList(cfgItems);
+
+            OnItemListGenerated.SafeInvoke();
         }
     }
 }
