@@ -11,5 +11,18 @@ namespace Game.Level
 
         [SerializeField]
         public List<PickableItemView> PickableItems;
+
+        private void Start()
+        {
+            CachePickableItems();
+        }
+
+        [ContextMenu(nameof(CachePickableItems))]
+        private void CachePickableItems()
+        {
+            var items = FindObjectsOfType<PickableItemView>();
+            PickableItems.Clear();
+            PickableItems.AddRange(items);
+        }
     }
 }
