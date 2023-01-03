@@ -12,6 +12,7 @@ public sealed class GameplayState : GameState
     [Inject] private InputManager _inputManager;
     [Inject] private Timer _timer;
     [Inject] private HudManager _hudManager;
+    [Inject] private AudioManager _audioManager;
 
     private Vector2 _moveInput;
     private Vector2 _lookInput;
@@ -46,12 +47,18 @@ public sealed class GameplayState : GameState
 
         _pickupManager.Init();
 
+        _audioManager.PlayBackground();
+
         _timer.TICK += Timer_TICK;
         _timer.FIXED_TICK += Timer_FIXED_TICK;
+
+        _pickupManager.OnItemPickup += PickupManager_OnItemPickup;
     }
 
     public override void Dispose()
     {
+        _pickupManager.OnItemPickup -= PickupManager_OnItemPickup;
+
         _inputManager.OnInputTypeChanged -= InputManager_OnInputTypeChanged;
 
         _timer.FIXED_TICK -= Timer_FIXED_TICK;
@@ -100,6 +107,11 @@ public sealed class GameplayState : GameState
     private void Timer_FIXED_TICK()
     {
         _pickupManager.DoFixedUpdate();
+    }
+
+    private void PickupManager_OnItemPickup()
+    {
+        _audioManager.PlayBubblePop();
     }
 
     private void InputManager_OnInputTypeChanged()
