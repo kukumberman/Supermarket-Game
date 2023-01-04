@@ -10,20 +10,20 @@ using UnityEngine.UI;
 
 public sealed class MobileControlsViewModel : Observable
 {
-    public bool IsPickupAvailable;
-    public bool IsGrabStateActive;
+    public bool IsInteractAvailable;
+    public bool IsGrabAvailable;
 }
 
 public sealed class MobileControlsView : BaseHudWithModel<MobileControlsViewModel>
 {
     public event Action OnPauseButtonClicked;
-    public event Action OnPickupButtonClicked;
+    public event Action OnInteractButtonClicked;
     public event Action OnGrabButtonClicked;
     public event Action OnJumpButtonClicked;
     public event Action OnItemListButtonClicked;
     
     [SerializeField]
-    private Button _btnPickup;
+    private Button _btnInteract;
 
     [SerializeField]
     private Button _btnGrab;
@@ -45,7 +45,7 @@ public sealed class MobileControlsView : BaseHudWithModel<MobileControlsViewMode
 
     protected override void OnEnable()
     {
-        _btnPickup.onClick.AddListener(ButtonPickupClickHandler);
+        _btnInteract.onClick.AddListener(ButtonInteractClickHandler);
         _btnGrab.onClick.AddListener(ButtonGrabClickHandler);
         _btnJump.onClick.AddListener(ButtonJumpClickedHandler);
         _btnPause.onClick.AddListener(ButtonPauseClickHandler);
@@ -54,7 +54,7 @@ public sealed class MobileControlsView : BaseHudWithModel<MobileControlsViewMode
 
     protected override void OnDisable()
     {
-        _btnPickup.onClick.RemoveListener(ButtonPickupClickHandler);
+        _btnInteract.onClick.RemoveListener(ButtonInteractClickHandler);
         _btnGrab.onClick.RemoveListener(ButtonGrabClickHandler);
         _btnJump.onClick.RemoveListener(ButtonJumpClickedHandler);
         _btnPause.onClick.RemoveListener(ButtonPauseClickHandler);
@@ -63,14 +63,12 @@ public sealed class MobileControlsView : BaseHudWithModel<MobileControlsViewMode
 
     protected override void OnModelChanged(MobileControlsViewModel model)
     {
-        var active = model.IsPickupAvailable;
-
-        _btnPickup.interactable = active;
-        _btnGrab.interactable = active;
+        _btnInteract.interactable = model.IsInteractAvailable;
+        _btnGrab.interactable = model.IsGrabAvailable;
 
         //test
-        var grabTxt = _btnGrab.GetComponentInChildren<TMPro.TextMeshProUGUI>();
-        grabTxt.text = model.IsGrabStateActive ? "Drop" : "Grab";
+        //var grabTxt = _btnGrab.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+        //grabTxt.text = model.IsGrabStateActive ? "Drop" : "Grab";
     }
 
     private void ButtonPauseClickHandler()
@@ -78,9 +76,9 @@ public sealed class MobileControlsView : BaseHudWithModel<MobileControlsViewMode
         OnPauseButtonClicked.SafeInvoke();
     }
 
-    private void ButtonPickupClickHandler()
+    private void ButtonInteractClickHandler()
     {
-        OnPickupButtonClicked.SafeInvoke();
+        OnInteractButtonClicked.SafeInvoke();
     }
 
     private void ButtonGrabClickHandler()
@@ -105,6 +103,7 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
     [Inject] private Timer _timer;
     [Inject] private HudManager _hudManager;
     [Inject] private PickupManager _pickupManager;
+    [Inject] private InteractManager _interactManager;
     [Inject] private IPlayerController _player;
 
     private Vector2 _input;
@@ -116,44 +115,61 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
     {
         _viewModel = new MobileControlsViewModel()
         {
-            IsPickupAvailable = _pickupManager.IsPickupAvailable(),
+            IsInteractAvailable = _interactManager.IsInteractAvailable(),
+            IsGrabAvailable = _pickupManager.IsGrabAvailable(),
         };
 
         _view.Model = _viewModel;
 
-        _view.OnPickupButtonClicked += View_OnPickupClicked;
+        _view.OnInteractButtonClicked += View_OnInteractClicked;
         _view.OnGrabButtonClicked += View_OnGrabButtonClicked;
         _view.OnJumpButtonClicked += View_OnJumpButtonClicked;
         _view.OnPauseButtonClicked += View_OnPauseClicked;
         _view.OnItemListButtonClicked += View_OnItemListButtonClicked;
         _timer.TICK += Timer_TICK;
 
-        _pickupManager.OnPickupStateChanged += PickupManager_OnPickupStateChanged;
-        _pickupManager.OnGrabStateChanged += PickupManager_OnGrabStateChanged;
+        _pickupManager.OnGrabAvailable += PickupManager_OnGrabAvailable;
+        _pickupManager.OnGrabBegin += PickupManager_OnGrabBegin;
+        _pickupManager.OnGrabEnd += PickupManager_OnGrabEnd;
+        _interactManager.OnInteractAvailable += InteractManager_OnInteractAvailable;
     }
 
     protected override void Hide()
     {
-        _view.OnPickupButtonClicked -= View_OnPickupClicked;
+        _view.OnInteractButtonClicked -= View_OnInteractClicked;
         _view.OnGrabButtonClicked -= View_OnGrabButtonClicked;
         _view.OnJumpButtonClicked -= View_OnJumpButtonClicked;
         _view.OnPauseButtonClicked -= View_OnPauseClicked;
         _view.OnItemListButtonClicked -= View_OnItemListButtonClicked;
         _timer.TICK -= Timer_TICK;
 
-        _pickupManager.OnPickupStateChanged -= PickupManager_OnPickupStateChanged;
-        _pickupManager.OnGrabStateChanged -= PickupManager_OnGrabStateChanged;
+        _pickupManager.OnGrabAvailable -= PickupManager_OnGrabAvailable;
+        _pickupManager.OnGrabBegin -= PickupManager_OnGrabBegin;
+        _pickupManager.OnGrabEnd -= PickupManager_OnGrabEnd;
+        _interactManager.OnInteractAvailable -= InteractManager_OnInteractAvailable;
     }
 
-    private void PickupManager_OnPickupStateChanged(bool isPickupAvailable)
+    private void InteractManager_OnInteractAvailable(bool available)
     {
-        _viewModel.IsPickupAvailable = isPickupAvailable;
+        _viewModel.IsInteractAvailable = available;
         _viewModel.SetChanged();
     }
 
-    private void PickupManager_OnGrabStateChanged(bool isGrabStateActive)
+    private void PickupManager_OnGrabAvailable(bool available)
     {
-        _viewModel.IsGrabStateActive = isGrabStateActive;
+        _viewModel.IsGrabAvailable = available;
+        _viewModel.SetChanged();
+    }
+
+    private void PickupManager_OnGrabBegin()
+    {
+        _viewModel.IsInteractAvailable = false;
+        _viewModel.SetChanged();
+    }
+
+    private void PickupManager_OnGrabEnd()
+    {
+        _viewModel.IsInteractAvailable = _interactManager.IsInteractAvailable();
         _viewModel.SetChanged();
     }
 
@@ -162,9 +178,9 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
 
     }
 
-    private void View_OnPickupClicked()
+    private void View_OnInteractClicked()
     {
-        _pickupManager.TryPickup();
+        _interactManager.TryInteract();
     }
 
     private void View_OnGrabButtonClicked()

@@ -4,6 +4,9 @@ using Text = TMPro.TextMeshPro;
 public sealed class JukeboxView : MonoBehaviour
 {
     [SerializeField]
+    private bool _isEnabledAtStart;
+
+    [SerializeField]
     private bool _autoPlayNext;
 
     [SerializeField]
@@ -20,9 +23,18 @@ public sealed class JukeboxView : MonoBehaviour
 
     private int _currentIndex = 0;
 
+    private int _playingTime;
+    private int _playingTimeLastFrame;
+
     private void Start()
     {
-        Play();
+        _audio.clip = _clips[_currentIndex];
+
+        if (_isEnabledAtStart)
+        {
+            Play();
+        }
+
         UpdateVisual();
     }
 
@@ -34,6 +46,15 @@ public sealed class JukeboxView : MonoBehaviour
             {
                 SetNext();
             }
+        }
+
+        _playingTime = GetCurrentPlayingTime();
+
+        if (_playingTime != _playingTimeLastFrame)
+        {
+            _playingTimeLastFrame = _playingTime;
+
+            UpdateDisplay();
         }
     }
     
@@ -58,7 +79,7 @@ public sealed class JukeboxView : MonoBehaviour
     {
         if (IsPlaying())
         {
-            _audio.Stop();
+            _audio.Pause();
         }
         else
         {
@@ -103,10 +124,14 @@ public sealed class JukeboxView : MonoBehaviour
     private void UpdateDisplay()
     {
         var name = _clips[_currentIndex].name;
-        var a = _currentIndex + 1;
-        var b = _clips.Length;
 
-        _txtDisplay.text = $"{name}\n{a}/{b}";
+        var currentTime = GetCurrentPlayingTime();
+        var maxTime = Mathf.FloorToInt(_clips[_currentIndex].length);
+
+        var timeDisplay = $"{FormatSeconds(currentTime)} / {FormatSeconds(maxTime)}";
+        var indexDisplay = $"{_currentIndex + 1}/{_clips.Length}";
+
+        _txtDisplay.text = $"{name}\n{timeDisplay}\n{indexDisplay}";
     }
 
     private void UpdateActiveState()
@@ -119,5 +144,16 @@ public sealed class JukeboxView : MonoBehaviour
     private bool IsPlaying()
     {
         return _audio.isPlaying;
+    }
+
+    private int GetCurrentPlayingTime()
+    {
+        return Mathf.FloorToInt(_audio.time);
+    }
+
+    private static string FormatSeconds(int seconds)
+    {
+        var timeSpan = System.TimeSpan.FromSeconds(seconds);
+        return timeSpan.ToString("mm\\:ss");
     }
 }

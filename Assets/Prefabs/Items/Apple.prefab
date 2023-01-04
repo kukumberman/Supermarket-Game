@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 1560628013766419351}
   - component: {fileID: 6310411675062917906}
   - component: {fileID: 278227968554682996}
+  - component: {fileID: 6820512415312754592}
   m_Layer: 6
   m_Name: Apple
   m_TagString: Untagged
@@ -57,8 +58,8 @@ Rigidbody:
   m_GameObject: {fileID: 1560628013766419344}
   serializedVersion: 2
   m_Mass: 1
-  m_Drag: 0
-  m_AngularDrag: 0.05
+  m_Drag: 1
+  m_AngularDrag: 1
   m_UseGravity: 1
   m_IsKinematic: 0
   m_Interpolate: 0
@@ -78,6 +79,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   ItemType: 0
   _rigidbody: {fileID: 6310411675062917906}
+--- !u!114 &6820512415312754592
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1560628013766419344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edc3e49758ec77a4c966e8903dfc30ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &1831029054451820090
 GameObject:
   m_ObjectHideFlags: 0

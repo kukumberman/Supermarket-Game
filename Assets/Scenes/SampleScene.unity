@@ -1639,7 +1639,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   PlayerController: {fileID: 8616685848439789594}
-  PickableItemLayerMask:
+  InteractableItemLayerMask:
     serializedVersion: 2
     m_Bits: 64
 --- !u!114 &773626065

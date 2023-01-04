@@ -11,7 +11,7 @@ public enum InputType
 
 public sealed class InputManager
 {
-    public const KeyCode PickupItemKey = KeyCode.F;
+    public const KeyCode InteractKey = KeyCode.F;
     public const KeyCode ChangeInputKey = KeyCode.Q;
     public const KeyCode ToggleItemListKey = KeyCode.Tab;
     public const KeyCode GrabItemKey = KeyCode.E;

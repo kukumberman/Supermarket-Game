@@ -10,6 +10,6 @@ namespace Game.Level
         public GameObject PlayerController;
 
         [SerializeField]
-        public LayerMask PickableItemLayerMask;
+        public LayerMask InteractableItemLayerMask;
     }
 }

@@ -715,9 +715,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Pickup
-
-'
+  m_text: Interact
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -841,7 +839,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5ab3149c6ce865c4293cb2d23e45ff38, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _btnPickup: {fileID: 8098564420003178488}
+  _btnInteract: {fileID: 8098564420003178488}
   _btnGrab: {fileID: 4933458091744497350}
   _btnJump: {fileID: 5844089059563785042}
   _btnPause: {fileID: 8098564421339896825}
@@ -861,7 +859,7 @@ GameObject:
   - component: {fileID: 8098564420003178471}
   - component: {fileID: 8098564420003178488}
   m_Layer: 5
-  m_Name: '[Button] Pickup'
+  m_Name: '[Button] Interact'
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

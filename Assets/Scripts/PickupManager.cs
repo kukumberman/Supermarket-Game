@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using Game.Config;
-using Game.Level;
 using Injection;
 using System.Collections.Generic;
 using UnityEngine;
+using Game.Core;
 
 public enum ItemType
 {
@@ -35,21 +35,16 @@ public sealed class PickupManager
     public event Action OnItemListGenerated;
     public event Action OnItemPickup;
 
-    public event Action<bool> OnGrabStateChanged;
-    public event Action<bool> OnPickupStateChanged;
+    public event Action<bool> OnGrabAvailable;
+    public event Action OnGrabBegin;
+    public event Action OnGrabEnd;
 
-    [Inject] private IPlayerController _player;
-    [Inject] private LevelView _levelView;
     [Inject] private GameConfig _gameConfig;
+    [Inject] private InteractManager _interactManager;
+    [Inject] private Timer _timer;
 
-    private float _pickupDistance = 2;
-    private PickableItemView _pickableItemTarget;
-    private Vector3 _screenCenter;
-    private Ray _ray;
-
-    private bool _pickupAvailableLastFrame = false;
     private bool _isGrabbing = false;
-    private float _grabDistance;
+    private PickableItemView _pickableItemTarget;
 
     private int _currentListIndex = 0;
 
@@ -61,50 +56,11 @@ public sealed class PickupManager
 
         var cfgItems = _gameConfig.ItemLists[_currentListIndex];
         FillItemList(cfgItems);
-    }
 
-    public void DoUpdate()
-    {
-        _screenCenter.x = Screen.width * 0.5f;
-        _screenCenter.y = Screen.height * 0.5f;
+        _interactManager.OnInteracted += InteractableManager_OnInteracted;
+        _interactManager.OnInteractAvailable += InteractManager_OnInteractAvailable;
 
-        _ray = _player.Camera.ScreenPointToRay(_screenCenter);
-
-        if (!_isGrabbing)
-        {
-            HandlePickup();
-        }
-    }
-
-    public void DoFixedUpdate()
-    {
-        if (_isGrabbing)
-        {
-            var targetPosition = _ray.GetPoint(_grabDistance);
-            _pickableItemTarget.MoveTowards(targetPosition);
-        }
-    }
-
-    public void TryPickup()
-    {
-        if (_pickableItemTarget != null)
-        {
-            if (_isGrabbing)
-            {
-                _pickableItemTarget.EndGrab();
-                _isGrabbing = false;
-
-                OnGrabStateChanged.SafeInvoke(false);
-            }
-
-            _pickableItemTarget.gameObject.SetActive(false);
-
-            CheckForShoppingListProgress();
-
-            OnItemPickup.SafeInvoke();
-
-            CheckIfShoppingListCompleted();
-        }
+        _timer.FIXED_TICK += Timer_FIXED_TICK;
     }
 
     public void TryGrab()
@@ -113,56 +69,82 @@ public sealed class PickupManager
 
         if (_isGrabbing)
         {
-            HandlePickup();
+            var hasTarget = IsGrabAvailable();
 
-            if (_pickableItemTarget != null)
+            if (hasTarget)
             {
                 _pickableItemTarget.BeginGrab();
+
+                OnGrabBegin.SafeInvoke();
             }
             else
             {
                 _isGrabbing = false;
             }
         }
-        else
+
+        if (!_isGrabbing && _pickableItemTarget != null)
         {
             _pickableItemTarget.EndGrab();
+
+            OnGrabEnd.SafeInvoke();
         }
-
-        OnGrabStateChanged.SafeInvoke(_isGrabbing);
     }
 
-    public bool IsPickupAvailable()
+    public bool IsGrabbing()
     {
-        return _pickableItemTarget != null;
+        return _isGrabbing;
     }
 
-    private void HandlePickup()
+    public bool IsGrabAvailable()
     {
         _pickableItemTarget = null;
-        _grabDistance = 0;
 
-        if (Physics.Raycast(_ray, out var hit, _pickupDistance, _levelView.PickableItemLayerMask))
+        if (!_interactManager.IsInteractAvailable())
         {
-            var candidate = hit.collider.gameObject;
-            
-            if (candidate.TryGetComponent<PickableItemView>(out var pickableItem))
-            {
-                _pickableItemTarget = pickableItem;
-                _grabDistance = hit.distance;
-            }
+            return false;
         }
 
-        var pickupAvailableCurrentFrame = IsPickupAvailable();
+        var interactableItem = _interactManager.GetInteractableItem();
 
-        if (pickupAvailableCurrentFrame != _pickupAvailableLastFrame)
+        if (!interactableItem.TryGetComponent<PickableItemView>(out var pickableItem))
         {
-            _pickupAvailableLastFrame = pickupAvailableCurrentFrame;
-            OnPickupStateChanged.SafeInvoke(pickupAvailableCurrentFrame);
+            return false;
         }
 
-        var color = _pickableItemTarget != null ? Color.green : Color.red;
-        Debug.DrawLine(_ray.origin, _ray.origin + _ray.direction * _pickupDistance, color);
+        _pickableItemTarget = pickableItem;
+
+        return true;
+    }
+
+    private void Timer_FIXED_TICK()
+    {
+        if (_isGrabbing)
+        {
+            var targetPosition = _interactManager.GetPoint();
+            _pickableItemTarget.MoveTowards(targetPosition);
+        }
+    }
+
+    private void InteractableManager_OnInteracted(InteractableItemView interactableItem)
+    {
+        if (!interactableItem.TryGetComponent<PickableItemView>(out var pickableItem))
+        {
+            return;
+        }
+
+        pickableItem.gameObject.SetActive(false);
+
+        CheckForShoppingListProgress(pickableItem);
+
+        OnItemPickup.SafeInvoke();
+
+        CheckIfShoppingListCompleted();
+    }
+
+    private void InteractManager_OnInteractAvailable(bool isInteractAvailable)
+    {
+        OnGrabAvailable.SafeInvoke(IsGrabAvailable());
     }
 
     private void FillItemList(List<ConfigItemToPickup> cfgItems)
@@ -178,9 +160,9 @@ public sealed class PickupManager
         }
     }
 
-    private void CheckForShoppingListProgress()
+    private void CheckForShoppingListProgress(PickableItemView pickableItem)
     {
-        var itemType = _pickableItemTarget.ItemType;
+        var itemType = pickableItem.ItemType;
         var candidate = CurrentItemList.Find(item => item.CfgItem.ItemType == itemType);
 
         if (candidate != null && !candidate.IsCompleted())

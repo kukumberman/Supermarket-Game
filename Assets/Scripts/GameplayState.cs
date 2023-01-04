@@ -19,6 +19,7 @@ public sealed class GameplayState : GameState
 
     private IPlayerController _player;
     private PickupManager _pickupManager;
+    private InteractManager _interactManager;
 
     //test
     private bool _isMouseLocked = false;
@@ -40,9 +41,11 @@ public sealed class GameplayState : GameState
         }
 
         _pickupManager = new PickupManager();
+        _interactManager = new InteractManager();
 
         _context.InstallByType(_player, typeof(IPlayerController));
         _context.Install(_pickupManager);
+        _context.Install(_interactManager);
         _context.ApplyInstall();
 
         _pickupManager.Init();
@@ -50,7 +53,6 @@ public sealed class GameplayState : GameState
         _audioManager.PlayBackground();
 
         _timer.TICK += Timer_TICK;
-        _timer.FIXED_TICK += Timer_FIXED_TICK;
 
         _pickupManager.OnItemPickup += PickupManager_OnItemPickup;
     }
@@ -61,13 +63,17 @@ public sealed class GameplayState : GameState
 
         _inputManager.OnInputTypeChanged -= InputManager_OnInputTypeChanged;
 
-        _timer.FIXED_TICK -= Timer_FIXED_TICK;
         _timer.TICK -= Timer_TICK;
     }
 
     private void Timer_TICK()
     {
-        _pickupManager.DoUpdate();
+        _interactManager.DoUpdate();
+
+        if (!_pickupManager.IsGrabbing())
+        {
+            _interactManager.FindNewTarget();
+        }
 
         if (Input.GetKeyDown(InputManager.ChangeInputKey))
         {
@@ -76,37 +82,14 @@ public sealed class GameplayState : GameState
             _inputManager.SetInputType(_inputTypes[_currentInputTypeIndex]);
         }
 
-        if (Input.GetKeyDown(InputManager.PickupItemKey))
-        {
-            _pickupManager.TryPickup();
-        }
-
-        if (Input.GetKeyDown(InputManager.GrabItemKey))
-        {
-            _pickupManager.TryGrab();
-        }
-
-        if (Input.GetKeyDown(InputManager.ToggleItemListKey))
-        {
-            ToggleShoppingListVisibility();
-        }
-
         if (_inputManager.CurrentInputType == InputType.Keyboard)
         {
             _inputManager.UpdateKeyboardAndMouseValues();
 
-            if (Input.GetKeyDown(InputManager.JumpKey))
-            {
-                _player.JumpInput(true);
-            }
+            HandleKeyboardInputs();
         }
 
         HandleMovement();
-    }
-
-    private void Timer_FIXED_TICK()
-    {
-        _pickupManager.DoFixedUpdate();
     }
 
     private void PickupManager_OnItemPickup()
@@ -156,6 +139,32 @@ public sealed class GameplayState : GameState
         else
         {
             _hudManager.ShowAdditional<ShoppingListMediator>();
+        }
+    }
+
+    private void HandleKeyboardInputs()
+    {
+        if (Input.GetKeyDown(InputManager.InteractKey))
+        {
+            if (!_pickupManager.IsGrabbing())
+            {
+                _interactManager.TryInteract();
+            }
+        }
+
+        if (Input.GetKeyDown(InputManager.GrabItemKey))
+        {
+            _pickupManager.TryGrab();
+        }
+
+        if (Input.GetKeyDown(InputManager.ToggleItemListKey))
+        {
+            ToggleShoppingListVisibility();
+        }
+
+        if (Input.GetKeyDown(InputManager.JumpKey))
+        {
+            _player.JumpInput(true);
         }
     }
 }
