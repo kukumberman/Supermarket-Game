@@ -6,25 +6,29 @@ public class InteractableItemView : MonoBehaviour
     [SerializeField]
     private UnityEvent OnInteract;
 
-    private Vector3 _originalScale;
-
-    private void Awake()
-    {
-        _originalScale = transform.localScale;
-    }
-
     public virtual void Select()
     {
-        transform.localScale = _originalScale * 1.1f;
+        foreach (var item in GetSelectables())
+        {
+            item.Select();
+        }
     }
 
     public virtual void Deselect()
     {
-        transform.localScale = _originalScale;
+        foreach (var item in GetSelectables())
+        {
+            item.Deselect();
+        }
     }
 
     public virtual void Interact()
     {
         OnInteract.Invoke();
+    }
+
+    private ISelectable[] GetSelectables()
+    {
+        return GetComponents<ISelectable>();
     }
 }
