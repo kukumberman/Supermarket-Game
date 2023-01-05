@@ -33,7 +33,24 @@ public sealed class InputManager
     private Vector2 _input;
     private Vector2 _mouse;
 
-    public bool InputEnabled = true;
+    private bool _inputEnabled = true;
+
+    public bool InputEnabled
+    {
+        get => _inputEnabled;
+        set
+        {
+            _inputEnabled = value;
+            if (!_inputEnabled)
+            {
+                _input.x = 0;
+                _input.y = 0;
+
+                _mouse.x = 0;
+                _mouse.y = 0;
+            }
+        }
+    }
 
     public InputType CurrentInputType => _inputType;
 
