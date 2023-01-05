@@ -1673,6 +1673,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _background: {fileID: 1740737538}
   _bubblePop: {fileID: 592004652}
+  AudioMixer: {fileID: 24100000, guid: 78e48fcb3d536f04cb2eab97a5c8a8e7, type: 2}
 --- !u!1 &776898357
 GameObject:
   m_ObjectHideFlags: 0

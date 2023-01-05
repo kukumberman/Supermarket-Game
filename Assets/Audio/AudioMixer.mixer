@@ -25,7 +25,7 @@ AudioMixerGroupController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: FX
+  m_Name: Sound
   m_AudioMixer: {fileID: 24100000}
   m_GroupID: fe9005c40bc360c448b16eb4bea33a63
   m_Children: []
@@ -53,7 +53,11 @@ AudioMixerController:
   m_SuspendThreshold: -80
   m_EnableSuspend: 1
   m_UpdateMode: 0
-  m_ExposedParameters: []
+  m_ExposedParameters:
+  - guid: 80af33f043866c34eb3f12b8c1d2caf6
+    name: SoundVolume
+  - guid: e9cb1b17650be5f449bd6495f9d97fe3
+    name: MusicVolume
   m_AudioMixerGroupViews:
   - guids:
     - cc4d7899e9e2faf4285ed2bf2f8545cd

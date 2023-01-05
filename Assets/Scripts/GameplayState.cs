@@ -42,10 +42,15 @@ public sealed class GameplayState : GameState
         _pickupManager = new PickupManager();
         _interactManager = new InteractManager();
 
+        var userSettingsController = new UserSettingsController();
+
         _context.InstallByType(_player, typeof(IPlayerController));
         _context.Install(_pickupManager);
         _context.Install(_interactManager);
+        _context.Install(userSettingsController);
         _context.ApplyInstall();
+
+        userSettingsController.ApplyAll();
 
         _pickupManager.Init();
 

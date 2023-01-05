@@ -1,6 +1,7 @@
 using System;
 using Core;
 using Game.Config;
+using Game.Core;
 using Game.Core.UI;
 using Game.Domain;
 using Game.Managers;
@@ -27,11 +28,6 @@ public sealed class SettingsModel : Observable
     public SettingsModel(UserSettings settings)
     {
         UserSettings = settings;
-    }
-
-    public void Save()
-    {
-        Debug.Log("SettingsModel.Save");
     }
 }
 
@@ -137,7 +133,6 @@ public sealed class SettingsView : BaseHudWithModel<SettingsModel>
     {
         Model.UserSettings.MusicEnabled = !Model.UserSettings.MusicEnabled;
         Model.SetChanged();
-        Model.Save();
 
         //OnMusicClicked.SafeInvoke();
     }
@@ -147,7 +142,6 @@ public sealed class SettingsView : BaseHudWithModel<SettingsModel>
         Model.UserSettings.MusicVolume = value;
         Model.UserSettings.MusicEnabled = value > kAudioMinThreshold;
         Model.SetChanged();
-        Model.Save();
 
         //OnMusicVolumeChanged.SafeInvoke(value);
     }
@@ -156,7 +150,6 @@ public sealed class SettingsView : BaseHudWithModel<SettingsModel>
     {
         Model.UserSettings.SoundEnabled = !Model.UserSettings.SoundEnabled;
         Model.SetChanged();
-        Model.Save();
 
         //OnSoundClicked.SafeInvoke();
     }
@@ -166,7 +159,6 @@ public sealed class SettingsView : BaseHudWithModel<SettingsModel>
         Model.UserSettings.SoundVolume = value;
         Model.UserSettings.SoundEnabled = value > kAudioMinThreshold;
         Model.SetChanged();
-        Model.Save();
 
         //OnSoundVolumeChanged.SafeInvoke(value);
     }
@@ -182,7 +174,6 @@ public sealed class SettingsView : BaseHudWithModel<SettingsModel>
 
         Model.UserSettings.Fov = fov;
         Model.SetChanged();
-        Model.Save();
 
         //OnFovChanged.SafeInvoke(value);
     }
@@ -191,7 +182,6 @@ public sealed class SettingsView : BaseHudWithModel<SettingsModel>
     {
         Model.UserSettings.Advanced = value;
         Model.SetChanged();
-        Model.Save();
 
         //OnAdvancedToggleChanged.SafeInvoke(value);
     }
@@ -200,7 +190,6 @@ public sealed class SettingsView : BaseHudWithModel<SettingsModel>
     {
         Model.UserSettings.LookSensitivity = value;
         Model.SetChanged();
-        Model.Save();
     }
 }
 
@@ -209,8 +198,10 @@ public sealed class SettingsViewMediator : Mediator<SettingsView>
     [Inject] private GameConfig _config;
     [Inject] private GameModel _gameModel;
     [Inject] private HudManager _hudManager;
+    [Inject] private Timer _timer;
+    [Inject] private UserSettingsController _userSettingsController;
 
-    private SettingsModel _viewModel;
+    private SettingsModel _settingsModel;
 
     protected override void Show()
     {
@@ -226,16 +217,20 @@ public sealed class SettingsViewMediator : Mediator<SettingsView>
         //_view.OnLookSensitivityChanged += View_OnLookSensitivityChanged;
         //_view.OnAdvancedToggleChanged += View_OnAdvancedToggleChanged;
 
-        _viewModel = new SettingsModel(_gameModel.Settings)
+        _settingsModel = new SettingsModel(_gameModel.Settings)
         {
             CfgSettings = _config.Settings
         };
         
-        _view.Model = _viewModel;
+        _view.Model = _settingsModel;
+
+        _timer.ONE_SECOND_TICK += Timer_ONE_SECOND_TICK;
     }
 
     protected override void Hide()
     {
+        _timer.ONE_SECOND_TICK -= Timer_ONE_SECOND_TICK;
+
         _view.OnCloseClicked -= View_OnCloseClicked;
 
         //_view.OnMusicClicked -= View_OnMusicClicked;
@@ -247,6 +242,21 @@ public sealed class SettingsViewMediator : Mediator<SettingsView>
         //_view.OnFovChanged -= View_OnFovChanged;
         //_view.OnLookSensitivityChanged -= View_OnLookSensitivityChanged;
         //_view.OnAdvancedToggleChanged -= View_OnAdvancedToggleChanged;
+    }
+
+    private void Timer_ONE_SECOND_TICK()
+    {
+        if (_settingsModel.IsChanged)
+        {
+            //test
+            Debug.Log("SettingsModel.Save");
+
+            _settingsModel.Commit();
+
+            _gameModel.Save();
+
+            _userSettingsController.ApplyAll();
+        }
     }
 
     private void View_OnCloseClicked()

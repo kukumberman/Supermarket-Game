@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Audio;
 
 public sealed class AudioManager : MonoBehaviour
 {
@@ -7,6 +8,9 @@ public sealed class AudioManager : MonoBehaviour
 
     [SerializeField]
     private AudioSource _bubblePop;
+
+    [SerializeField]
+    public AudioMixer AudioMixer;
 
     public void PlayBubblePop()
     {
