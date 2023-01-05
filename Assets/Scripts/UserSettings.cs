@@ -6,5 +6,5 @@
     public float SoundVolume;
     public float MusicVolume;
     public float LookSensitivity;
-    public bool Advanced;
+    public bool AdvancedDebug;
 }

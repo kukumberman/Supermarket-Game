@@ -1,6 +1,5 @@
 ﻿using Game.Domain;
 using Game.Level;
-using Game.Managers;
 using Injection;
 using UnityEngine;
 
@@ -12,7 +11,6 @@ public sealed class UserSettingsController
     private const string kAudioMusicVolumeName = "MusicVolume";
     private const string kAudioSoundVolumeName = "SoundVolume";
 
-    [Inject] private HudManager _hudManager;
     [Inject] private LevelView _levelView;
     [Inject] private AudioManager _audioManager;
     [Inject] private GameModel _gameModel;
@@ -26,8 +24,10 @@ public sealed class UserSettingsController
 
     public void ApplyFov()
     {
+        var settings = _gameModel.Settings;
+
         var camera = _levelView.PlayerController.GetComponentInChildren<Cinemachine.CinemachineVirtualCamera>();
-        camera.m_Lens.FieldOfView = _gameModel.Settings.Fov;
+        camera.m_Lens.FieldOfView = settings.Fov;
     }
 
     public void ApplyAudio()
@@ -59,6 +59,18 @@ public sealed class UserSettingsController
 
     public void ApplyAdvancedDebug()
     {
+        var settings = _gameModel.Settings;
 
+        var graphy = _levelView.GraphyPluginContainer;
+
+        if (graphy.activeInHierarchy && !settings.AdvancedDebug)
+        {
+            graphy.SetActive(false);
+        }
+
+        if (!graphy.activeInHierarchy && settings.AdvancedDebug)
+        {
+            graphy.SetActive(true);
+        }
     }
 }

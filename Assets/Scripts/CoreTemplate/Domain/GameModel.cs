@@ -20,7 +20,7 @@ namespace Game.Domain
         {
             model.Settings = new UserSettings()
             {
-                Advanced = false,
+                AdvancedDebug = false,
                 Fov = config.Settings.FovDefault,
                 LookSensitivity = config.Settings.LookSensitivityDefault,
                 SoundEnabled = true,

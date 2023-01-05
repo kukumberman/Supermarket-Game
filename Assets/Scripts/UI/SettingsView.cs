@@ -121,7 +121,7 @@ public sealed class SettingsView : BaseHudWithModel<SettingsModel>
 
         _lookSensitivity.SetValueWithoutNotify(settings.LookSensitivity);
 
-        _toggleAdvanced.SetIsOnWithoutNotify(settings.Advanced);
+        _toggleAdvanced.SetIsOnWithoutNotify(settings.AdvancedDebug);
     }
 
     private void ButtonCloseClickHanler()
@@ -180,7 +180,7 @@ public sealed class SettingsView : BaseHudWithModel<SettingsModel>
 
     private void ToggleAdvancedChangeHandler(bool value)
     {
-        Model.UserSettings.Advanced = value;
+        Model.UserSettings.AdvancedDebug = value;
         Model.SetChanged();
 
         //OnAdvancedToggleChanged.SafeInvoke(value);

@@ -11,5 +11,8 @@ namespace Game.Level
 
         [SerializeField]
         public LayerMask InteractableItemLayerMask;
+
+        [SerializeField]
+        public GameObject GraphyPluginContainer;
     }
 }
