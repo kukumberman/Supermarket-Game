@@ -11,6 +11,7 @@ public enum InputType
 
 public sealed class InputManager
 {
+    public const KeyCode PauseKey = KeyCode.Escape;
     public const KeyCode InteractKey = KeyCode.F;
     public const KeyCode ChangeInputKey = KeyCode.Q;
     public const KeyCode ToggleItemListKey = KeyCode.Tab;
@@ -25,13 +26,14 @@ public sealed class InputManager
     private const string MouseHorizontalAxisName = "Mouse X";
     private const string MouseVerticalAxisName = "Mouse Y";
 
-    //todo - multiply axes by sensitivity (should be stored at GameModel and configured in game settings UI)
     [Inject] private GameModel _gameModel;
 
     private InputType _inputType;
 
     private Vector2 _input;
     private Vector2 _mouse;
+
+    public bool InputEnabled = true;
 
     public InputType CurrentInputType => _inputType;
 
@@ -46,6 +48,11 @@ public sealed class InputManager
 
     public void UpdateKeyboardAndMouseValues()
     {
+        if (!InputEnabled)
+        {
+            return;
+        }
+
         _input.x = Input.GetAxisRaw(KeyboardHorizontalAxisName);
         _input.y = Input.GetAxisRaw(KeyboardVerticalAxisName);
 
@@ -55,6 +62,11 @@ public sealed class InputManager
 
     public void SetJoystickValues(Vector2 input, Vector2 mouse)
     {
+        if (!InputEnabled)
+        {
+            return;
+        }
+
         _input = input;
         _mouse = mouse;
     }
@@ -71,11 +83,11 @@ public sealed class InputManager
 
     public float MouseX()
     {
-        return _mouse.x;
+        return _mouse.x * _gameModel.Settings.LookSensitivity;
     }
 
     public float MouseY()
     {
-        return _mouse.y;
+        return _mouse.y * _gameModel.Settings.LookSensitivity;
     }
 }

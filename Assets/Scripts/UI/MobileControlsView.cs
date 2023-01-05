@@ -175,7 +175,7 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
 
     private void View_OnPauseClicked()
     {
-
+        _hudManager.ShowAdditional<SettingsViewMediator>();
     }
 
     private void View_OnInteractClicked()

@@ -11,8 +11,24 @@ namespace Game.Domain
     {
         private const string SAVE_KEY = "model";
 
+        public UserSettings Settings;
+
         //test
         private static readonly ISaveSystem SAVE_SYSTEM = new FileSaveSystem();
+
+        private static void PopulateDefaultModel(GameModel model, GameConfig config)
+        {
+            model.Settings = new UserSettings()
+            {
+                Advanced = false,
+                Fov = config.Settings.FovDefault,
+                LookSensitivity = config.Settings.LookSensitivityDefault,
+                SoundEnabled = true,
+                MusicEnabled = true,
+                SoundVolume = 1f,
+                MusicVolume = 1f,
+            };
+        }
 
         public static GameModel Load(GameConfig config)
         {
@@ -23,6 +39,8 @@ namespace Game.Domain
                 var data = SAVE_SYSTEM.GetString(SAVE_KEY);
                 if (string.IsNullOrEmpty(data))
                 {
+                    PopulateDefaultModel(result, config);
+
                     return result;
                 }
 
@@ -30,6 +48,8 @@ namespace Game.Domain
             }
             catch (Exception e)
             {
+                PopulateDefaultModel(result, config);
+
                 Logger.LogException(e);
             }
 

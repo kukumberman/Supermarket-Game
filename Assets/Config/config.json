@@ -1,4 +1,12 @@
 {
+  "Settings": {
+    "FovDefault": 69,
+    "FovMin": 60,
+    "FovMax": 90,
+    "LookSensitivityDefault": 1.0,
+    "LookSensitivityMin": 0.5,
+    "LookSensitivityMax": 2.0
+  },
   "ItemLists": [
     [ 
       { "ItemType": 0, "AmountNeeded": 1 },

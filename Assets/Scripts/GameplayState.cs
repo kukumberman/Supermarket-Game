@@ -21,7 +21,6 @@ public sealed class GameplayState : GameState
     private PickupManager _pickupManager;
     private InteractManager _interactManager;
 
-    //test
     private bool _isMouseLocked = false;
 
     private InputType[] _inputTypes = new InputType[] { InputType.Keyboard, InputType.Mobile };
@@ -142,6 +141,25 @@ public sealed class GameplayState : GameState
         }
     }
 
+    private void ToggleSettingsViewVisibility()
+    {
+        var shouldHide = _hudManager.IsShowed<SettingsViewMediator>();
+
+        _inputManager.InputEnabled = shouldHide;
+
+        _isMouseLocked = shouldHide;
+        UpdateMouseState();
+
+        if (shouldHide)
+        {
+            _hudManager.HideAdditional<SettingsViewMediator>();
+        }
+        else
+        {
+            _hudManager.ShowAdditional<SettingsViewMediator>();
+        }
+    }
+
     private void HandleKeyboardInputs()
     {
         if (Input.GetKeyDown(InputManager.InteractKey))
@@ -165,6 +183,11 @@ public sealed class GameplayState : GameState
         if (Input.GetKeyDown(InputManager.JumpKey))
         {
             _player.JumpInput(true);
+        }
+
+        if (Input.GetKeyDown(InputManager.PauseKey) || Input.GetKeyDown(KeyCode.P))
+        {
+            ToggleSettingsViewVisibility();
         }
     }
 }
