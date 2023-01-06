@@ -229,6 +229,8 @@ public sealed class SettingsViewMediator : Mediator<SettingsView>
 
     protected override void Hide()
     {
+        ApplySettingsIfChanged();
+
         _timer.ONE_SECOND_TICK -= Timer_ONE_SECOND_TICK;
 
         _view.OnCloseClicked -= View_OnCloseClicked;
@@ -244,7 +246,7 @@ public sealed class SettingsViewMediator : Mediator<SettingsView>
         //_view.OnAdvancedToggleChanged -= View_OnAdvancedToggleChanged;
     }
 
-    private void Timer_ONE_SECOND_TICK()
+    private void ApplySettingsIfChanged()
     {
         if (_settingsModel.IsChanged)
         {
@@ -257,6 +259,11 @@ public sealed class SettingsViewMediator : Mediator<SettingsView>
 
             _userSettingsController.ApplyAll();
         }
+    }
+
+    private void Timer_ONE_SECOND_TICK()
+    {
+        ApplySettingsIfChanged();
     }
 
     private void View_OnCloseClicked()
