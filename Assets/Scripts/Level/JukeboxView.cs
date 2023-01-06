@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using Text = TMPro.TextMeshPro;
 
-//test - todo - disable switch button if no user audio clip found
 public sealed class JukeboxView : MonoBehaviour
 {
     public event Action OnHelpClicked;
