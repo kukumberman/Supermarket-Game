@@ -27,6 +27,11 @@ public class InteractableItemView : MonoBehaviour
         OnInteract.Invoke();
     }
 
+    public virtual void Interact(GameObject interactor)
+    {
+        Interact();
+    }
+
     private ISelectable[] GetSelectables()
     {
         return GetComponents<ISelectable>();

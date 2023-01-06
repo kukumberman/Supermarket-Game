@@ -9,6 +9,7 @@ public sealed class InteractManager
     public event Action<InteractableItemView> OnInteracted;
 
     [Inject] private IPlayerController _player;
+    [Inject] private GameObject _playerGameObject;
     [Inject] private LevelView _levelView;
 
     private float _interactDistance = 2;
@@ -32,7 +33,7 @@ public sealed class InteractManager
     {
         if (_interactableItemTarget != null)
         {
-            _interactableItemTarget.Interact();
+            _interactableItemTarget.Interact(_playerGameObject);
 
             OnInteracted.SafeInvoke(_interactableItemTarget);
         }

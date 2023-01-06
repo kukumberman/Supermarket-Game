@@ -44,6 +44,9 @@ public sealed class GameplayState : GameState
 
         var userSettingsController = new UserSettingsController();
 
+        //test - todo - dont inject gameobject, instead only fully functional player
+        _context.Install(_levelView.PlayerController);
+        
         _context.InstallByType(_player, typeof(IPlayerController));
         _context.Install(_pickupManager);
         _context.Install(_interactManager);
