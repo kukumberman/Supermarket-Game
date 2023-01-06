@@ -8,9 +8,9 @@ public sealed class DoorView : MonoBehaviour
     [SerializeField]
     private Transform _pivot;
 
-    public void OpenBy(GameObject interactor)
+    public void OpenBy(IInteractor interactor)
     {
-        var dir = transform.position - interactor.transform.position;
+        var dir = transform.position - interactor.Position;
         var dot = Vector3.Dot(transform.forward, dir.normalized);
         var sign = Mathf.Sign(dot);
         var angle = _maxAngle * sign;

@@ -7,7 +7,7 @@ public sealed class DoorLockView : InteractableItemView
 
     private bool _isOpen = false;
 
-    public override void Interact(GameObject interactor)
+    public override void Interact(InteractManager interactor)
     {
         base.Interact(interactor);
 

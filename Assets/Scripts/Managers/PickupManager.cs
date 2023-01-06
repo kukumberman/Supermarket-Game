@@ -30,21 +30,14 @@ public sealed class ItemToPickup
     }
 }
 
+//test - todo - rename to ShoppingListManager
 public sealed class PickupManager
 {
     public event Action OnItemListGenerated;
     public event Action OnItemPickup;
 
-    public event Action<bool> OnGrabAvailable;
-    public event Action OnGrabBegin;
-    public event Action OnGrabEnd;
-
     [Inject] private GameConfig _gameConfig;
     [Inject] private InteractManager _interactManager;
-    [Inject] private Timer _timer;
-
-    private bool _isGrabbing = false;
-    private PickableItemView _pickableItemTarget;
 
     private int _currentListIndex = 0;
 
@@ -58,72 +51,6 @@ public sealed class PickupManager
         FillItemList(cfgItems);
 
         _interactManager.OnInteracted += InteractableManager_OnInteracted;
-        _interactManager.OnInteractAvailable += InteractManager_OnInteractAvailable;
-
-        _timer.FIXED_TICK += Timer_FIXED_TICK;
-    }
-
-    public void TryGrab()
-    {
-        _isGrabbing = !_isGrabbing;
-
-        if (_isGrabbing)
-        {
-            var hasTarget = IsGrabAvailable();
-
-            if (hasTarget)
-            {
-                _pickableItemTarget.BeginGrab();
-
-                OnGrabBegin.SafeInvoke();
-            }
-            else
-            {
-                _isGrabbing = false;
-            }
-        }
-
-        if (!_isGrabbing && _pickableItemTarget != null)
-        {
-            _pickableItemTarget.EndGrab();
-
-            OnGrabEnd.SafeInvoke();
-        }
-    }
-
-    public bool IsGrabbing()
-    {
-        return _isGrabbing;
-    }
-
-    public bool IsGrabAvailable()
-    {
-        _pickableItemTarget = null;
-
-        if (!_interactManager.IsInteractAvailable())
-        {
-            return false;
-        }
-
-        var interactableItem = _interactManager.GetInteractableItem();
-
-        if (!interactableItem.TryGetComponent<PickableItemView>(out var pickableItem))
-        {
-            return false;
-        }
-
-        _pickableItemTarget = pickableItem;
-
-        return true;
-    }
-
-    private void Timer_FIXED_TICK()
-    {
-        if (_isGrabbing)
-        {
-            var targetPosition = _interactManager.GetPoint();
-            _pickableItemTarget.MoveTowards(targetPosition);
-        }
     }
 
     private void InteractableManager_OnInteracted(InteractableItemView interactableItem)
@@ -140,11 +67,6 @@ public sealed class PickupManager
         OnItemPickup.SafeInvoke();
 
         CheckIfShoppingListCompleted();
-    }
-
-    private void InteractManager_OnInteractAvailable(bool isInteractAvailable)
-    {
-        OnGrabAvailable.SafeInvoke(IsGrabAvailable());
     }
 
     private void FillItemList(List<ConfigItemToPickup> cfgItems)

@@ -116,7 +116,7 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
         _viewModel = new MobileControlsViewModel()
         {
             IsInteractAvailable = _interactManager.IsInteractAvailable(),
-            IsGrabAvailable = _pickupManager.IsGrabAvailable(),
+            IsGrabAvailable = _interactManager.IsGrabAvailable(),
         };
 
         _view.Model = _viewModel;
@@ -128,9 +128,9 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
         _view.OnItemListButtonClicked += View_OnItemListButtonClicked;
         _timer.TICK += Timer_TICK;
 
-        _pickupManager.OnGrabAvailable += PickupManager_OnGrabAvailable;
-        _pickupManager.OnGrabBegin += PickupManager_OnGrabBegin;
-        _pickupManager.OnGrabEnd += PickupManager_OnGrabEnd;
+        _interactManager.OnGrabAvailable += PickupManager_OnGrabAvailable;
+        _interactManager.OnGrabBegin += PickupManager_OnGrabBegin;
+        _interactManager.OnGrabEnd += PickupManager_OnGrabEnd;
         _interactManager.OnInteractAvailable += InteractManager_OnInteractAvailable;
     }
 
@@ -143,9 +143,9 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
         _view.OnItemListButtonClicked -= View_OnItemListButtonClicked;
         _timer.TICK -= Timer_TICK;
 
-        _pickupManager.OnGrabAvailable -= PickupManager_OnGrabAvailable;
-        _pickupManager.OnGrabBegin -= PickupManager_OnGrabBegin;
-        _pickupManager.OnGrabEnd -= PickupManager_OnGrabEnd;
+        _interactManager.OnGrabAvailable -= PickupManager_OnGrabAvailable;
+        _interactManager.OnGrabBegin -= PickupManager_OnGrabBegin;
+        _interactManager.OnGrabEnd -= PickupManager_OnGrabEnd;
         _interactManager.OnInteractAvailable -= InteractManager_OnInteractAvailable;
     }
 
@@ -185,7 +185,7 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
 
     private void View_OnGrabButtonClicked()
     {
-        _pickupManager.TryGrab();
+        _interactManager.TryGrab();
     }
 
     private void View_OnJumpButtonClicked()

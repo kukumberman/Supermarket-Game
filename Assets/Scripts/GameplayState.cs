@@ -40,12 +40,9 @@ public sealed class GameplayState : GameState
         }
 
         _pickupManager = new PickupManager();
-        _interactManager = new InteractManager();
+        _interactManager = new InteractManager(_levelView.PlayerController, _player.Camera, _levelView.InteractableItemLayerMask);
 
         var userSettingsController = new UserSettingsController();
-
-        //test - todo - dont inject gameobject, instead only fully functional player
-        _context.Install(_levelView.PlayerController);
         
         _context.InstallByType(_player, typeof(IPlayerController));
         _context.Install(_pickupManager);
@@ -77,9 +74,13 @@ public sealed class GameplayState : GameState
     {
         _interactManager.DoUpdate();
 
-        if (!_pickupManager.IsGrabbing())
+        if (!_interactManager.IsGrabbing())
         {
             _interactManager.FindNewTarget();
+        }
+        else
+        {
+            _interactManager.MoveGrabTarget();
         }
 
         if (Input.GetKeyDown(InputManager.ChangeInputKey))
@@ -172,7 +173,7 @@ public sealed class GameplayState : GameState
     {
         if (Input.GetKeyDown(InputManager.InteractKey))
         {
-            if (!_pickupManager.IsGrabbing())
+            if (!_interactManager.IsGrabbing())
             {
                 _interactManager.TryInteract();
             }
@@ -180,7 +181,7 @@ public sealed class GameplayState : GameState
 
         if (Input.GetKeyDown(InputManager.GrabItemKey))
         {
-            _pickupManager.TryGrab();
+            _interactManager.TryGrab();
         }
 
         if (Input.GetKeyDown(InputManager.ToggleItemListKey))

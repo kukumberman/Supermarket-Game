@@ -27,7 +27,7 @@ public class InteractableItemView : MonoBehaviour
         OnInteract.Invoke();
     }
 
-    public virtual void Interact(GameObject interactor)
+    public virtual void Interact(InteractManager interactor)
     {
         Interact();
     }
