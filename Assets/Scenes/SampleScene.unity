@@ -1647,7 +1647,7 @@ MonoBehaviour:
   PlayerController: {fileID: 8616685848439789594}
   InteractableItemLayerMask:
     serializedVersion: 2
-    m_Bits: 64
+    m_Bits: 65
   GraphyPluginContainer: {fileID: 1902506301}
 --- !u!114 &773626065
 MonoBehaviour:
@@ -3732,7 +3732,7 @@ CapsuleCollider:
   m_GameObject: {fileID: 5393215578818939916}
   m_Material: {fileID: 0}
   m_IsTrigger: 0
-  m_Enabled: 1
+  m_Enabled: 0
   m_Radius: 0.5
   m_Height: 2
   m_Direction: 1
@@ -3998,7 +3998,7 @@ GameObject:
   - component: {fileID: 8616685848439789597}
   - component: {fileID: 1978471637424042730}
   - component: {fileID: 8997996947400016545}
-  m_Layer: 8
+  m_Layer: 7
   m_Name: '[FirstPersonController]'
   m_TagString: Player
   m_Icon: {fileID: 0}

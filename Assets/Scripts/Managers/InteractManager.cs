@@ -140,7 +140,9 @@ public sealed class InteractManager : IInteractor
     {
         _cachedInteractDistance = 0;
 
-        if (Physics.Raycast(_ray, out var hit, _interactDistance, _interactableLayerMask))
+        var raycast = Physics.Raycast(_ray, out var hit, _interactDistance, _interactableLayerMask);
+        
+        if (raycast)
         {
             _cachedInteractDistance = hit.distance;
 
@@ -159,14 +161,14 @@ public sealed class InteractManager : IInteractor
                     _interactableItemTarget.Select();
                 }
             }
+            else
+            {
+                DelectIfTargetLost();
+            }
         }
         else
         {
-            if (_interactableItemTarget != null)
-            {
-                _interactableItemTarget.Deselect();
-                _interactableItemTarget = null;
-            }
+            DelectIfTargetLost();
         }
 
         var interactAvailableCurrentFrame = _interactableItemTarget != null;
@@ -179,7 +181,20 @@ public sealed class InteractManager : IInteractor
             OnGrabAvailable.SafeInvoke(IsGrabAvailable());
         }
 
-        var color = _interactableItemTarget != null ? Color.green : Color.red;
-        Debug.DrawLine(_ray.origin, _ray.origin + _ray.direction * _interactDistance, color);
+#if UNITY_EDITOR
+        var color = raycast ? Color.green : Color.red;
+        var start = _ray.origin;
+        var end = _ray.origin + _ray.direction * _interactDistance;
+        Debug.DrawLine(start, end, color);
+#endif
+    }
+
+    private void DelectIfTargetLost()
+    {
+        if (_interactableItemTarget != null)
+        {
+            _interactableItemTarget.Deselect();
+            _interactableItemTarget = null;
+        }
     }
 }
