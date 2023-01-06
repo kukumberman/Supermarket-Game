@@ -33,6 +33,7 @@ public sealed class InputManager
     private Vector2 _input;
     private Vector2 _mouse;
 
+    private bool _isMouseVisible = false;
     private bool _inputEnabled = true;
 
     public bool InputEnabled
@@ -52,6 +53,17 @@ public sealed class InputManager
         }
     }
 
+    public bool MouseVisible
+    {
+        get => _isMouseVisible;
+        set
+        {
+            _isMouseVisible = value;
+            Cursor.lockState = _isMouseVisible ? CursorLockMode.None : CursorLockMode.Locked;
+            Cursor.visible = _isMouseVisible;
+        }
+    }
+
     public InputType CurrentInputType => _inputType;
 
     public void SetInputType(InputType type)
@@ -59,6 +71,10 @@ public sealed class InputManager
         if (_inputType != type)
         {
             _inputType = type;
+
+            var shouldHideMouse = _inputType == InputType.Keyboard;
+            MouseVisible = !shouldHideMouse;
+
             OnInputTypeChanged.SafeInvoke();
         }
     }

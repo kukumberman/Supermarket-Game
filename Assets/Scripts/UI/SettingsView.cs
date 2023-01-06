@@ -198,6 +198,7 @@ public sealed class SettingsViewMediator : Mediator<SettingsView>
     [Inject] private GameConfig _config;
     [Inject] private GameModel _gameModel;
     [Inject] private HudManager _hudManager;
+    [Inject] private InputManager _inputManager;
     [Inject] private Timer _timer;
     [Inject] private UserSettingsController _userSettingsController;
 
@@ -205,6 +206,13 @@ public sealed class SettingsViewMediator : Mediator<SettingsView>
 
     protected override void Show()
     {
+        _inputManager.InputEnabled = false;
+
+        if (_inputManager.CurrentInputType == InputType.Keyboard)
+        {
+            _inputManager.MouseVisible = true;
+        }
+
         _view.OnCloseClicked += View_OnCloseClicked;
 
         //_view.OnMusicClicked += View_OnMusicClicked;
@@ -229,6 +237,13 @@ public sealed class SettingsViewMediator : Mediator<SettingsView>
 
     protected override void Hide()
     {
+        _inputManager.InputEnabled = true;
+
+        if (_inputManager.CurrentInputType == InputType.Keyboard)
+        {
+            _inputManager.MouseVisible = false;
+        }
+
         ApplySettingsIfChanged();
 
         _timer.ONE_SECOND_TICK -= Timer_ONE_SECOND_TICK;
