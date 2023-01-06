@@ -24,6 +24,8 @@ public sealed class GameplayState : GameState
     private InputType[] _inputTypes = new InputType[] { InputType.Keyboard, InputType.Mobile };
     private int _currentInputTypeIndex;
 
+    private JukeboxView[] _jukeboxes;
+
     public override void Initialize()
     {
         _inputManager.OnInputTypeChanged += InputManager_OnInputTypeChanged;
@@ -57,10 +59,18 @@ public sealed class GameplayState : GameState
         _timer.TICK += Timer_TICK;
 
         _pickupManager.OnItemPickup += PickupManager_OnItemPickup;
+
+        _jukeboxes = Object.FindObjectsOfType<JukeboxView>();
+
+        SubscribeToJukeboxes();
+
+        DownloadUserMusic();
     }
 
     public override void Dispose()
     {
+        UnsubscribeToJukeboxes();
+
         _pickupManager.OnItemPickup -= PickupManager_OnItemPickup;
 
         _inputManager.OnInputTypeChanged -= InputManager_OnInputTypeChanged;
@@ -178,6 +188,42 @@ public sealed class GameplayState : GameState
         if (Input.GetKeyDown(InputManager.PauseKey) || Input.GetKeyDown(KeyCode.P))
         {
             ToggleSettingsViewVisibility();
+        }
+    }
+
+    private void SubscribeToJukeboxes()
+    {
+        foreach (var item in Object.FindObjectsOfType<JukeboxView>())
+        {
+            item.OnHelpClicked += Jukebox_OnHelpClicked;
+        }
+    }
+
+    private void UnsubscribeToJukeboxes()
+    {
+        foreach (var item in _jukeboxes)
+        {
+            item.OnHelpClicked -= Jukebox_OnHelpClicked;
+        }
+    }
+
+    private void Jukebox_OnHelpClicked()
+    {
+        ShowJukeboxHelp();
+    }
+
+    private void ShowJukeboxHelp()
+    {
+        _hudManager.ShowAdditional<JukeboxHelpViewMediator>();
+    }
+
+    private async void DownloadUserMusic()
+    {
+        await _audioManager.LoadUserAudioClips();
+
+        foreach (var item in _jukeboxes)
+        {
+            item.AddUserClips(_audioManager.UserClips);
         }
     }
 }

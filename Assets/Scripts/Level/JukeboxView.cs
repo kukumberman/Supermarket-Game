@@ -1,8 +1,13 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Text = TMPro.TextMeshPro;
 
+//test - todo - disable switch button if no user audio clip found
 public sealed class JukeboxView : MonoBehaviour
 {
+    public event Action OnHelpClicked;
+
     [SerializeField]
     private bool _isEnabledAtStart;
 
@@ -16,23 +21,38 @@ public sealed class JukeboxView : MonoBehaviour
     private Text _txtActive;
 
     [SerializeField]
+    private GameObject _btnModeSwitch;
+
+    [SerializeField]
     private AudioSource _audio;
 
     [SerializeField]
     private AudioClip[] _clips;
+
+    private List<AudioClip> _userClips;
+
+    private List<AudioClip> _activeClips;
 
     private int _currentIndex = 0;
 
     private int _playingTime;
     private int _playingTimeLastFrame;
 
+    private bool _playUserAudio;
+
     private void Start()
     {
-        _audio.clip = _clips[_currentIndex];
+        _userClips = new List<AudioClip>();
+
+        _activeClips = new List<AudioClip>();
+
+        _activeClips.AddRange(_clips);
+
+        _audio.clip = _activeClips[_currentIndex];
 
         if (_isEnabledAtStart)
         {
-            Play();
+            _audio.Play();
         }
 
         UpdateVisual();
@@ -42,7 +62,7 @@ public sealed class JukeboxView : MonoBehaviour
     {
         if (_autoPlayNext)
         {
-            if (_audio.time >= _clips[_currentIndex].length)
+            if (_audio.time >= _activeClips[_currentIndex].length)
             {
                 SetNext();
             }
@@ -56,6 +76,18 @@ public sealed class JukeboxView : MonoBehaviour
 
             UpdateDisplay();
         }
+    }
+
+    public void AddUserClips(IEnumerable<AudioClip> clips)
+    {
+        _userClips.AddRange(clips);
+
+        UpdateVisual();
+    }
+
+    public void DisplayHelp()
+    {
+        OnHelpClicked.SafeInvoke();
     }
     
     [ContextMenu(nameof(SetNext))]
@@ -91,7 +123,7 @@ public sealed class JukeboxView : MonoBehaviour
 
     public void SetInDirection(int direction)
     {
-        var total = _clips.Length;
+        var total = _activeClips.Count;
 
         var next = _currentIndex + direction;
 
@@ -109,9 +141,46 @@ public sealed class JukeboxView : MonoBehaviour
         }
     }
 
+    public void SwitchMode()
+    {
+        _playUserAudio = !_playUserAudio;
+
+        if (!HasUserClips())
+        {
+            _playUserAudio = false;
+            return;
+        }
+
+        _currentIndex = 0;
+        _activeClips.Clear();
+
+        if (_playUserAudio)
+        {
+            _activeClips.AddRange(_userClips);
+        }
+        else
+        {
+            _activeClips.AddRange(_clips);
+        }
+
+        _audio.clip = _activeClips[_currentIndex];
+
+        if (!_audio.isPlaying)
+        {
+            _audio.Play();
+        }
+
+        UpdateVisual();
+    }
+
+    private bool HasUserClips()
+    {
+        return _userClips.Count > 0;
+    }
+
     private void Play()
     {
-        _audio.clip = _clips[_currentIndex];
+        _audio.clip = _activeClips[_currentIndex];
         _audio.Play();
     }
 
@@ -119,17 +188,23 @@ public sealed class JukeboxView : MonoBehaviour
     {
         UpdateDisplay();
         UpdateActiveState();
+
+        _btnModeSwitch.SetActive(HasUserClips());
     }
 
     private void UpdateDisplay()
     {
-        var name = _clips[_currentIndex].name;
+        var selectedClip = _activeClips[_currentIndex];
+        var name = selectedClip.name;
 
         var currentTime = GetCurrentPlayingTime();
-        var maxTime = Mathf.FloorToInt(_clips[_currentIndex].length);
+        var maxTime = Mathf.FloorToInt(selectedClip.length);
+
+        var current = _currentIndex + 1;
+        var total = _activeClips.Count;
 
         var timeDisplay = $"{FormatSeconds(currentTime)} / {FormatSeconds(maxTime)}";
-        var indexDisplay = $"{_currentIndex + 1}/{_clips.Length}";
+        var indexDisplay = $"{current}/{total}";
 
         _txtDisplay.text = $"{name}\n{timeDisplay}\n{indexDisplay}";
     }
