@@ -162,7 +162,7 @@ public sealed class GameplayState : GameState
 
     private void HandleKeyboardInputs()
     {
-        if (Input.GetKeyDown(InputManager.InteractKey))
+        if (Input.GetKeyDown(InputManager.InteractKey) && !HasBlockingInputUI())
         {
             if (!_interactManager.IsGrabbing())
             {
@@ -170,17 +170,17 @@ public sealed class GameplayState : GameState
             }
         }
 
-        if (Input.GetKeyDown(InputManager.GrabItemKey))
+        if (Input.GetKeyDown(InputManager.GrabItemKey) && !HasBlockingInputUI())
         {
             _interactManager.TryGrab();
         }
 
-        if (Input.GetKeyDown(InputManager.ToggleItemListKey))
+        if (Input.GetKeyDown(InputManager.ToggleItemListKey) && !HasBlockingInputUI())
         {
             ToggleShoppingListVisibility();
         }
 
-        if (Input.GetKeyDown(InputManager.JumpKey))
+        if (Input.GetKeyDown(InputManager.JumpKey) && !HasBlockingInputUI())
         {
             _player.JumpInput(true);
         }
@@ -225,5 +225,10 @@ public sealed class GameplayState : GameState
         {
             item.AddUserClips(_audioManager.UserClips);
         }
+    }
+
+    private bool HasBlockingInputUI()
+    {
+        return _hudManager.IsShowed<SettingsViewMediator>() || _hudManager.IsShowed<JukeboxHelpViewMediator>();
     }
 }
