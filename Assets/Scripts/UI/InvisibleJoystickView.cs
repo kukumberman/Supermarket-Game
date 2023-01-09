@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-public class InvisibleJoystickView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+public class InvisibleJoystickView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IDragHandler
 {
     private Vector3 _clickedPosition = Vector3.zero;
     private Vector3 _draggingPosition = Vector3.zero;
@@ -15,7 +15,8 @@ public class InvisibleJoystickView : MonoBehaviour, IPointerDownHandler, IPointe
     public void OnPointerDown(PointerEventData eventData)
     {
         _active = true;
-        _clickedPosition = Input.mousePosition;
+        _clickedPosition = eventData.position;
+        _draggingPosition = eventData.position;
     }
 
     public void OnPointerUp(PointerEventData eventData)
@@ -23,6 +24,11 @@ public class InvisibleJoystickView : MonoBehaviour, IPointerDownHandler, IPointe
         _active = false;
         _direction.x = 0;
         _direction.y = 0;
+    }
+
+    public void OnDrag(PointerEventData eventData)
+    {
+        _draggingPosition = eventData.position;
     }
 
     public void OnPointerExit(PointerEventData eventData)
@@ -33,8 +39,6 @@ public class InvisibleJoystickView : MonoBehaviour, IPointerDownHandler, IPointe
     {
         if (_active)
         {
-            _draggingPosition = Input.mousePosition;
-
             Vector3 diff = _clickedPosition - _draggingPosition;
             _clickedPosition = _draggingPosition;
 
