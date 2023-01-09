@@ -124,6 +124,11 @@ public sealed class SettingsView : BaseHudWithModel<SettingsModel>
         _toggleAdvanced.SetIsOnWithoutNotify(settings.AdvancedDebug);
     }
 
+    public void ButtonShutdownClickHandler()
+    {
+        Application.Quit();
+    }
+
     private void ButtonCloseClickHanler()
     {
         OnCloseClicked.SafeInvoke();
