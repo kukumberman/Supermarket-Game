@@ -9,13 +9,6 @@ using UnityEngine;
 
 namespace Game.Managers
 {
-    public enum CanvasLayer
-    {
-        Default,
-        Window,
-        Overlay,
-    }
-
     public sealed class HudManager
     {
         private const string kHudsPath = "Huds/{0}";
@@ -82,11 +75,6 @@ namespace Game.Managers
 
         public T ShowAdditional<T>(params object[] args) where T : Mediator
         {
-            return ShowAdditional<T>(CanvasLayer.Default, args);
-        }
-
-        public T ShowAdditional<T>(CanvasLayer layer, params object[] args) where T : Mediator
-        {
             var opened = _additionalHuds.FirstOrDefault(temp => temp is T);
             if (null != opened)
             {
@@ -103,10 +91,19 @@ namespace Game.Managers
             {
                 throw new Exception("Not found " + fileName);
             }
-            var parent = _gameView.GetParentUI(layer);
+            var parent = _gameView.Canvas.transform;
             var hudView = GameObject.Instantiate(hudPrefab, parent);
             hud.Mediate(hudView);
             hud.InternalShow();
+
+            if (hud.HierarchyOrder == -1)
+            {
+                hudView.transform.SetAsLastSibling();
+            }
+            else
+            {
+                hudView.transform.SetSiblingIndex(hud.HierarchyOrder);
+            }
 
             _additionalHuds.Add(hud);
             return (T)hud;

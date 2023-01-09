@@ -6,6 +6,8 @@ namespace Game.Core.UI
 {
     public abstract class Mediator
     {
+        public virtual int HierarchyOrder => -1;
+
         public abstract Type ViewType { get; }
 
         public abstract void Mediate(object view);

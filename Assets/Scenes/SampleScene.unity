@@ -1663,9 +1663,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Camera: {fileID: 0}
   Canvas: {fileID: 1937104433}
-  _parentLayerDefault: {fileID: 259305186}
-  _parentLayerOverlay: {fileID: 0}
-  _parentLayerWindow: {fileID: 0}
 --- !u!114 &773626066
 MonoBehaviour:
   m_ObjectHideFlags: 0
