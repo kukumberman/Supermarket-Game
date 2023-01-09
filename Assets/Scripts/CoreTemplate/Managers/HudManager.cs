@@ -138,7 +138,7 @@ namespace Game.Managers
 
         public bool TryPop()
         {
-            for (int i = _additionalHuds.Count - 1; i >= 0; i++)
+            for (int i = _additionalHuds.Count - 1; i >= 0; i--)
             {
                 var hud = _additionalHuds[i];
 

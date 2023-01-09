@@ -30,8 +30,6 @@ public sealed class GameplayState : GameState
     {
         _inputManager.OnInputTypeChanged += InputManager_OnInputTypeChanged;
 
-        _inputManager.SetInputType(_inputTypes[_currentInputTypeIndex]);
-
         _player = _levelView.PlayerController.GetComponent<IPlayerController>();
 
         if (_player == null)
@@ -65,6 +63,8 @@ public sealed class GameplayState : GameState
         SubscribeToJukeboxes();
 
         DownloadUserMusic();
+
+        _inputManager.SetInputType(GetDefaultInputType());
     }
 
     public override void Dispose()
@@ -223,5 +223,20 @@ public sealed class GameplayState : GameState
     private bool HasBlockingInputUI()
     {
         return _hudManager.IsShowed<SettingsViewMediator>() || _hudManager.IsShowed<JukeboxHelpViewMediator>();
+    }
+
+    private InputType GetDefaultInputType()
+    {
+        if (Application.isEditor)
+        {
+            return _inputTypes[_currentInputTypeIndex];
+        }
+
+        if (Application.platform == RuntimePlatform.Android)
+        {
+            return InputType.Mobile;
+        }
+        
+        return InputType.Keyboard;
     }
 }

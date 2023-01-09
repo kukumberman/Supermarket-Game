@@ -67,15 +67,12 @@ public sealed class InputManager
 
     public void SetInputType(InputType type)
     {
-        if (_inputType != type)
-        {
-            _inputType = type;
+        _inputType = type;
 
-            var shouldHideMouse = _inputType == InputType.Keyboard;
-            MouseVisible = !shouldHideMouse;
+        var shouldHideMouse = _inputType == InputType.Keyboard;
+        MouseVisible = !shouldHideMouse;
 
-            OnInputTypeChanged.SafeInvoke();
-        }
+        OnInputTypeChanged.SafeInvoke();
     }
 
     public void UpdateKeyboardAndMouseValues()
