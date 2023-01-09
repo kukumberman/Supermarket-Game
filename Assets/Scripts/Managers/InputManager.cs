@@ -11,7 +11,6 @@ public enum InputType
 
 public sealed class InputManager
 {
-    public const KeyCode PauseKey = KeyCode.Escape;
     public const KeyCode InteractKey = KeyCode.F;
     public const KeyCode ChangeInputKey = KeyCode.Q;
     public const KeyCode ToggleItemListKey = KeyCode.Tab;

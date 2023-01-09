@@ -135,5 +135,24 @@ namespace Game.Managers
                 _additionalHuds.RemoveAt(i);
             }
         }
+
+        public bool TryPop()
+        {
+            for (int i = _additionalHuds.Count - 1; i >= 0; i++)
+            {
+                var hud = _additionalHuds[i];
+
+                if (hud.CanPop())
+                {
+                    hud.InternalHide();
+                    hud.Unmediate();
+                    _additionalHuds.RemoveAt(i);
+
+                    return true;
+                }
+            }
+
+            return false;
+        }
     }
 }

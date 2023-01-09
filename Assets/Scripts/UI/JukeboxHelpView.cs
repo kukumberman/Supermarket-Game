@@ -47,6 +47,11 @@ public sealed class JukeboxHelpViewMediator : Mediator<JukeboxHelpView>
     [Inject] private HudManager _hudManager;
     [Inject] private AudioManager _audioManager;
 
+    public override bool CanPop()
+    {
+        return true;
+    }
+
     protected override void Show()
     {
         _inputManager.InputEnabled = false;

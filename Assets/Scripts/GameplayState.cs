@@ -106,6 +106,16 @@ public sealed class GameplayState : GameState
         }
 
         HandleMovement();
+
+        //test - check on android
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
+        {
+            var removed = _hudManager.TryPop();
+            if (!removed)
+            {
+                _hudManager.ShowAdditional<SettingsViewMediator>();
+            }
+        }
     }
 
     private void PickupManager_OnItemPickup()
@@ -148,18 +158,6 @@ public sealed class GameplayState : GameState
         }
     }
 
-    private void ToggleSettingsViewVisibility()
-    {
-        if (_hudManager.IsShowed<SettingsViewMediator>())
-        {
-            _hudManager.HideAdditional<SettingsViewMediator>();
-        }
-        else
-        {
-            _hudManager.ShowAdditional<SettingsViewMediator>();
-        }
-    }
-
     private void HandleKeyboardInputs()
     {
         if (Input.GetKeyDown(InputManager.InteractKey) && !HasBlockingInputUI())
@@ -183,11 +181,6 @@ public sealed class GameplayState : GameState
         if (Input.GetKeyDown(InputManager.JumpKey) && !HasBlockingInputUI())
         {
             _player.JumpInput(true);
-        }
-
-        if (Input.GetKeyDown(InputManager.PauseKey) || Input.GetKeyDown(KeyCode.P))
-        {
-            ToggleSettingsViewVisibility();
         }
     }
 

@@ -204,6 +204,11 @@ public sealed class SettingsViewMediator : Mediator<SettingsView>
 
     private SettingsModel _settingsModel;
 
+    public override bool CanPop()
+    {
+        return true;
+    }
+
     protected override void Show()
     {
         _inputManager.InputEnabled = false;

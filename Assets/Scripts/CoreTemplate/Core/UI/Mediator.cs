@@ -8,6 +8,11 @@ namespace Game.Core.UI
     {
         public virtual int HierarchyOrder => -1;
 
+        public virtual bool CanPop()
+        {
+            return false;
+        }
+
         public abstract Type ViewType { get; }
 
         public abstract void Mediate(object view);
