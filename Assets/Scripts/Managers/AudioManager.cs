@@ -51,6 +51,11 @@ public sealed class AudioManager : MonoBehaviour
 
         var files = Directory.GetFiles(directory, "*.mp3");
 
+        for (int i = 0; i < files.Length; i++)
+        {
+            files[i] = "file://" + files[i];
+        }
+
         foreach (var file in files)
         {
             var clip = await LoadAudioFileAsync(file).ConfigureAwait(true);
