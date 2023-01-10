@@ -40,6 +40,15 @@ public class InvisibleJoystickView : MonoBehaviour, IPointerDownHandler, IPointe
         if (_active)
         {
             Vector3 diff = _clickedPosition - _draggingPosition;
+            //test - direction normalization
+            diff.x /= Screen.width;
+            diff.y /= Screen.height;
+
+            //test - rotates for 360 degrees when dragging from beginning to end of entire screen dimension
+            var sensitivityInAngles = 360;
+            diff.x *= sensitivityInAngles;
+            diff.y *= sensitivityInAngles;
+
             _clickedPosition = _draggingPosition;
 
             _direction.x = -diff.x;
