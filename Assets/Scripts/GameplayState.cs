@@ -26,6 +26,9 @@ public sealed class GameplayState : GameState
 
     private JukeboxView[] _jukeboxes;
 
+    //test - jitter in fixed update, not sure why, use default update
+    private bool _updateGrabInFixedUpdate = false;
+
     public override void Initialize()
     {
         _inputManager.OnInputTypeChanged += InputManager_OnInputTypeChanged;
@@ -55,6 +58,7 @@ public sealed class GameplayState : GameState
         _audioManager.PlayBackground();
 
         _timer.TICK += Timer_TICK;
+        _timer.FIXED_TICK += Timer_FIXED_TICK;
 
         _pickupManager.OnItemPickup += PickupManager_OnItemPickup;
 
@@ -66,6 +70,7 @@ public sealed class GameplayState : GameState
 
         _inputManager.SetInputType(GetDefaultInputType());
     }
+
 
     public override void Dispose()
     {
@@ -86,9 +91,10 @@ public sealed class GameplayState : GameState
         {
             _interactManager.FindNewTarget();
         }
-        else
+
+        if (!_updateGrabInFixedUpdate)
         {
-            _interactManager.MoveGrabTarget();
+            MoveTargetIfGrabbing();
         }
 
         if (Input.GetKeyDown(InputManager.ChangeInputKey))
@@ -115,6 +121,14 @@ public sealed class GameplayState : GameState
             {
                 _hudManager.ShowAdditional<SettingsViewMediator>();
             }
+        }
+    }
+
+    private void Timer_FIXED_TICK()
+    {
+        if (_updateGrabInFixedUpdate)
+        {
+            MoveTargetIfGrabbing();
         }
     }
 
@@ -238,5 +252,13 @@ public sealed class GameplayState : GameState
         }
         
         return InputType.Keyboard;
+    }
+
+    private void MoveTargetIfGrabbing()
+    {
+        if (_interactManager.IsGrabbing())
+        {
+            _interactManager.MoveGrabTarget();
+        }
     }
 }
