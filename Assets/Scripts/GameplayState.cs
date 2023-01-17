@@ -1,3 +1,4 @@
+using Game;
 using Game.Core;
 using Game.Level;
 using Game.Managers;
@@ -7,6 +8,7 @@ using UnityEngine;
 
 public sealed class GameplayState : GameState
 {
+    [Inject] private GameStartBehaviour _gameStart;
     [Inject] private Context _context;
     [Inject] private LevelView _levelView;
     [Inject] private InputManager _inputManager;
@@ -20,6 +22,8 @@ public sealed class GameplayState : GameState
     private IPlayerController _player;
     private PickupManager _pickupManager;
     private InteractManager _interactManager;
+
+    private GameMode _currentGameMode;
 
     private InputType[] _inputTypes = new InputType[] { InputType.Keyboard, InputType.Mobile };
     private int _currentInputTypeIndex;
@@ -43,12 +47,15 @@ public sealed class GameplayState : GameState
         _pickupManager = new PickupManager();
         _interactManager = new InteractManager(_levelView.PlayerController, _player.Camera, _levelView.InteractableItemLayerMask);
 
+        _currentGameMode = GetInitialGameMode(_gameStart.GameModeType);
+
         var userSettingsController = new UserSettingsController();
         
         _context.InstallByType(_player, typeof(IPlayerController));
         _context.Install(_pickupManager);
         _context.Install(_interactManager);
         _context.Install(userSettingsController);
+        _context.Install(_currentGameMode);
         _context.ApplyInstall();
 
         userSettingsController.ApplyAll();
@@ -69,11 +76,15 @@ public sealed class GameplayState : GameState
         DownloadUserMusic();
 
         _inputManager.SetInputType(GetDefaultInputType());
+
+        _currentGameMode.Initialize();
     }
 
 
     public override void Dispose()
     {
+        _currentGameMode.Dispose();
+
         UnsubscribeToJukeboxes();
 
         _pickupManager.OnItemPickup -= PickupManager_OnItemPickup;
@@ -81,6 +92,7 @@ public sealed class GameplayState : GameState
         _inputManager.OnInputTypeChanged -= InputManager_OnInputTypeChanged;
 
         _timer.TICK -= Timer_TICK;
+        _timer.FIXED_TICK -= Timer_FIXED_TICK;
     }
 
     private void Timer_TICK()
@@ -259,6 +271,20 @@ public sealed class GameplayState : GameState
         if (_interactManager.IsGrabbing())
         {
             _interactManager.MoveGrabTarget();
+        }
+    }
+
+    private GameMode GetInitialGameMode(GameModeType modeType)
+    {
+        switch (modeType)
+        {
+            case GameModeType.HurryUp:
+                return new HurryUpGameMode();
+            case GameModeType.Endless:
+                return new EndlessGameMode();
+            default:
+                Debug.LogWarning($"GameplayState - mode for [{_gameStart.GameModeType}] not implemented, used [EndlessGameMode] instead");
+                return new EndlessGameMode();
         }
     }
 }

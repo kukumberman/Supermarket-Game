@@ -27,6 +27,10 @@ public sealed class ShoppingListItemView : BehaviourWithModel<ShoppingListItemMo
 
     private string GetDisplayName()
     {
-        return Model.Amount > 1 ? $"{Model.Name} x{Model.Amount}" : Model.Name;
+        var itemName = Model.Name;
+        var currentAmount = Model.RefToItem.CurrentAmount;
+        var amountNeeded = Model.RefToItem.CfgItem.AmountNeeded;
+
+        return amountNeeded > 1 ? $"{itemName} ({currentAmount} / {amountNeeded})" : itemName;
     }
 }

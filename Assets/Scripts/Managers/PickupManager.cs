@@ -3,20 +3,19 @@ using System.Linq;
 using Game.Config;
 using Injection;
 using System.Collections.Generic;
-using UnityEngine;
-using Game.Core;
-
-public enum ItemType
-{
-    Apple,
-    Pivas,
-    Vodka,
-}
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 
 public sealed class ConfigItemToPickup
 {
+    [JsonConverter(typeof(StringEnumConverter))]
     public ItemType ItemType;
     public int AmountNeeded;
+
+    public override string ToString()
+    {
+        return $"{ItemType} {AmountNeeded}";
+    }
 }
 
 public sealed class ItemToPickup

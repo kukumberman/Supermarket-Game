@@ -9,6 +9,7 @@ namespace Game
     public sealed class GameStartBehaviour : MonoBehaviour
     {
         [SerializeField] public TextAsset Config;
+        [SerializeField] public GameModeType GameModeType;
 
         private Timer _timer;
 
