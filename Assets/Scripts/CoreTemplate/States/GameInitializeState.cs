@@ -20,15 +20,39 @@ namespace Game.States
             _context.Install(GameModel.Load(_config));
             _context.ApplyInstall();
 
+            var settingsManager = new UserSettingsController();
+
             _context.Install(new InputManager());
+            _context.Install(settingsManager);
             _context.ApplyInstall();
 
-            GameState next = new GameplayState();
+            settingsManager.ApplyAll();
+
+            GameState next = GetNextState();
             _gameStateManager.SwitchToState(next);
         }
 
         public override void Dispose()
         {
+        }
+
+        private GameState GetNextState()
+        {
+            if (!_game.OverrideInitialState)
+            {
+                return new MainMenuState();
+            }
+
+            switch (_game.InitialState)
+            {
+                case StateType.Menu:
+                    return new MainMenuState();
+                case StateType.Gameplay:
+                    return new GameplayState(_game.GameModeType);
+                default:
+                    Logger.LogWarning($"Initial swith for state [{_game.InitialState}] is not implemened");
+                    return new MainMenuState();
+            }
         }
     }
 }

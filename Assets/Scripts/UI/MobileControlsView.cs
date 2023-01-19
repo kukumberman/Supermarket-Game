@@ -12,6 +12,7 @@ public sealed class MobileControlsViewModel : Observable
 {
     public bool IsInteractAvailable;
     public bool IsGrabAvailable;
+    public bool HasShoppingList;
 }
 
 public sealed class MobileControlsView : BaseHudWithModel<MobileControlsViewModel>
@@ -65,7 +66,8 @@ public sealed class MobileControlsView : BaseHudWithModel<MobileControlsViewMode
     {
         _btnInteract.interactable = model.IsInteractAvailable;
         _btnGrab.interactable = model.IsGrabAvailable;
-
+        _btnItemList.gameObject.SetActive(model.HasShoppingList);
+        
         //test
         //var grabTxt = _btnGrab.GetComponentInChildren<TMPro.TextMeshProUGUI>();
         //grabTxt.text = model.IsGrabStateActive ? "Drop" : "Grab";
@@ -102,9 +104,9 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
     [Inject] private InputManager _inputManager;
     [Inject] private Timer _timer;
     [Inject] private HudManager _hudManager;
-    [Inject] private PickupManager _pickupManager;
     [Inject] private InteractManager _interactManager;
-    [Inject] private IPlayerController _player;
+    [Inject] private MobileControlsManager _mobileControlsManager;
+    [Inject] private GameMode _currentGameMode;
 
     private Vector2 _input;
     private Vector2 _mouse;
@@ -117,6 +119,7 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
         {
             IsInteractAvailable = _interactManager.IsInteractAvailable(),
             IsGrabAvailable = _interactManager.IsGrabAvailable(),
+            HasShoppingList = _currentGameMode.GetType() == typeof(HurryUpGameMode),
         };
 
         _view.Model = _viewModel;
@@ -175,34 +178,27 @@ public sealed class MobileControlsMediator : Mediator<MobileControlsView>
 
     private void View_OnPauseClicked()
     {
-        _hudManager.ShowAdditional<SettingsViewMediator>();
+        _hudManager.ShowAdditional<PauseViewMediator>();
     }
 
     private void View_OnInteractClicked()
     {
-        _interactManager.TryInteract();
+        _mobileControlsManager.DispatchClickAction(MobileButtonActionType.Interact);
     }
 
     private void View_OnGrabButtonClicked()
     {
-        _interactManager.TryGrab();
+        _mobileControlsManager.DispatchClickAction(MobileButtonActionType.Grab);
     }
 
     private void View_OnJumpButtonClicked()
     {
-        _player.JumpInput(true);
+        _mobileControlsManager.DispatchClickAction(MobileButtonActionType.Jump);
     }
 
     private void View_OnItemListButtonClicked()
     {
-        if (_hudManager.IsShowed<ShoppingListMediator>())
-        {
-            _hudManager.HideAdditional<ShoppingListMediator>();
-        }
-        else
-        {
-            _hudManager.ShowAdditional<ShoppingListMediator>();
-        }
+        _mobileControlsManager.DispatchClickAction(MobileButtonActionType.ShoppingList);
     }
 
     private void Timer_TICK()

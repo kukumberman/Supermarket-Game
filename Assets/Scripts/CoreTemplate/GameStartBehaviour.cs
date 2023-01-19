@@ -6,10 +6,19 @@ using UnityEngine;
 
 namespace Game
 {
+    public enum StateType
+    {
+        Menu,
+        Gameplay,
+    }
+
     public sealed class GameStartBehaviour : MonoBehaviour
     {
         [SerializeField] public TextAsset Config;
+
+        [SerializeField] public bool OverrideInitialState;
         [SerializeField] public GameModeType GameModeType;
+        [SerializeField] public StateType InitialState;
 
         private Timer _timer;
 

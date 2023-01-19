@@ -1637,7 +1637,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Config: {fileID: 4900000, guid: 57666110399b3a6479b840f129c0ab02, type: 3}
+  OverrideInitialState: 0
   GameModeType: 0
+  InitialState: 0
 --- !u!4 &773626063
 Transform:
   m_ObjectHideFlags: 0

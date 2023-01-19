@@ -42,14 +42,19 @@ public sealed class PickupManager
 
     public readonly List<ItemToPickup> CurrentItemList = new List<ItemToPickup>();
 
-    public void Init()
+    public void Initialize()
     {
-        CurrentItemList.Clear();
-
         var cfgItems = _gameConfig.ItemLists[_currentListIndex];
         FillItemList(cfgItems);
 
         _interactManager.OnInteracted += InteractableManager_OnInteracted;
+    }
+
+    public void Dispose()
+    {
+        _interactManager.OnInteracted -= InteractableManager_OnInteracted;
+
+        CurrentItemList.Clear();
     }
 
     private void InteractableManager_OnInteracted(InteractableItemView interactableItem)
@@ -58,8 +63,6 @@ public sealed class PickupManager
         {
             return;
         }
-
-        pickableItem.gameObject.SetActive(false);
 
         CheckForShoppingListProgress(pickableItem);
 
@@ -70,6 +73,8 @@ public sealed class PickupManager
 
     private void FillItemList(List<ConfigItemToPickup> cfgItems)
     {
+        CurrentItemList.Clear();
+
         for (int i = 0; i < cfgItems.Count; i++)
         {
             var item = new ItemToPickup
@@ -97,8 +102,6 @@ public sealed class PickupManager
         var allCompleted = CurrentItemList.All(item => item.IsCompleted());
         if (allCompleted)
         {
-            CurrentItemList.Clear();
-
             _currentListIndex = (_currentListIndex + 1) % _gameConfig.ItemLists.Count;
             var cfgItems = _gameConfig.ItemLists[_currentListIndex];
 

@@ -1,4 +1,3 @@
-using Game;
 using Game.Core;
 using Game.Level;
 using Game.Managers;
@@ -8,7 +7,6 @@ using UnityEngine;
 
 public sealed class GameplayState : GameState
 {
-    [Inject] private GameStartBehaviour _gameStart;
     [Inject] private Context _context;
     [Inject] private LevelView _levelView;
     [Inject] private InputManager _inputManager;
@@ -20,8 +18,8 @@ public sealed class GameplayState : GameState
     private Vector2 _lookInput;
 
     private IPlayerController _player;
-    private PickupManager _pickupManager;
     private InteractManager _interactManager;
+    private PauseManager _pauseManager;
 
     private GameMode _currentGameMode;
 
@@ -32,6 +30,13 @@ public sealed class GameplayState : GameState
 
     //test - jitter in fixed update, not sure why, use default update
     private bool _updateGrabInFixedUpdate = false;
+
+    private readonly GameModeType _desiredGameMode;
+
+    public GameplayState(GameModeType desiredMode)
+    {
+        _desiredGameMode = desiredMode;
+    }
 
     public override void Initialize()
     {
@@ -44,30 +49,24 @@ public sealed class GameplayState : GameState
             Debug.LogError("LevelView.PlayerController gameObject should have component that implements IPlayerController interface");
         }
 
-        _pickupManager = new PickupManager();
         _interactManager = new InteractManager(_levelView.PlayerController, _player.Camera, _levelView.InteractableItemLayerMask);
 
-        _currentGameMode = GetInitialGameMode(_gameStart.GameModeType);
+        _currentGameMode = GetInitialGameMode(_desiredGameMode);
+        _pauseManager = new PauseManager();
 
-        var userSettingsController = new UserSettingsController();
-        
         _context.InstallByType(_player, typeof(IPlayerController));
-        _context.Install(_pickupManager);
         _context.Install(_interactManager);
-        _context.Install(userSettingsController);
-        _context.Install(_currentGameMode);
+        _context.Install(_pauseManager);
+        _context.InstallByType(_currentGameMode, typeof(GameMode));
+        _context.Install(new MobileControlsManager());
         _context.ApplyInstall();
-
-        userSettingsController.ApplyAll();
-
-        _pickupManager.Init();
 
         _audioManager.PlayBackground();
 
         _timer.TICK += Timer_TICK;
         _timer.FIXED_TICK += Timer_FIXED_TICK;
 
-        _pickupManager.OnItemPickup += PickupManager_OnItemPickup;
+        _interactManager.OnInteracted += InteractManager_OnInteracted;
 
         _jukeboxes = Object.FindObjectsOfType<JukeboxView>();
 
@@ -80,14 +79,13 @@ public sealed class GameplayState : GameState
         _currentGameMode.Initialize();
     }
 
-
     public override void Dispose()
     {
         _currentGameMode.Dispose();
 
         UnsubscribeToJukeboxes();
 
-        _pickupManager.OnItemPickup -= PickupManager_OnItemPickup;
+        _interactManager.OnInteracted -= InteractManager_OnInteracted;
 
         _inputManager.OnInputTypeChanged -= InputManager_OnInputTypeChanged;
 
@@ -131,7 +129,7 @@ public sealed class GameplayState : GameState
             var removed = _hudManager.TryPop();
             if (!removed)
             {
-                _hudManager.ShowAdditional<SettingsViewMediator>();
+                _hudManager.ShowAdditional<PauseViewMediator>();
             }
         }
     }
@@ -144,8 +142,15 @@ public sealed class GameplayState : GameState
         }
     }
 
-    private void PickupManager_OnItemPickup()
+    private void InteractManager_OnInteracted(InteractableItemView interactableItem)
     {
+        if (!interactableItem.TryGetComponent<PickableItemView>(out var pickableItem))
+        {
+            return;
+        }
+
+        pickableItem.gameObject.SetActive(false);
+
         _audioManager.PlayBubblePop();
     }
 
@@ -172,18 +177,6 @@ public sealed class GameplayState : GameState
         _player.LookInput(_lookInput);
     }
 
-    private void ToggleShoppingListVisibility()
-    {
-        if (_hudManager.IsShowed<ShoppingListMediator>())
-        {
-            _hudManager.HideAdditional<ShoppingListMediator>();
-        }
-        else
-        {
-            _hudManager.ShowAdditional<ShoppingListMediator>();
-        }
-    }
-
     private void HandleKeyboardInputs()
     {
         if (Input.GetKeyDown(InputManager.InteractKey) && !HasBlockingInputUI())
@@ -197,11 +190,6 @@ public sealed class GameplayState : GameState
         if (Input.GetKeyDown(InputManager.GrabItemKey) && !HasBlockingInputUI())
         {
             _interactManager.TryGrab();
-        }
-
-        if (Input.GetKeyDown(InputManager.ToggleItemListKey) && !HasBlockingInputUI())
-        {
-            ToggleShoppingListVisibility();
         }
 
         if (Input.GetKeyDown(InputManager.JumpKey) && !HasBlockingInputUI())
@@ -248,7 +236,7 @@ public sealed class GameplayState : GameState
 
     private bool HasBlockingInputUI()
     {
-        return _hudManager.IsShowed<SettingsViewMediator>() || _hudManager.IsShowed<JukeboxHelpViewMediator>();
+        return _hudManager.IsShowed<PauseViewMediator>() || _hudManager.IsShowed<JukeboxHelpViewMediator>();
     }
 
     private InputType GetDefaultInputType()
@@ -283,7 +271,7 @@ public sealed class GameplayState : GameState
             case GameModeType.Endless:
                 return new EndlessGameMode();
             default:
-                Debug.LogWarning($"GameplayState - mode for [{_gameStart.GameModeType}] not implemented, used [EndlessGameMode] instead");
+                Debug.LogWarning($"GameplayState - mode for [{modeType}] not implemented, used [EndlessGameMode] instead");
                 return new EndlessGameMode();
         }
     }
