@@ -48,4 +48,13 @@ public sealed class PlayerController : MonoBehaviour, IPlayerController
     {
 
     }
+
+    public void Initialize(Vector3 position)
+    {
+        _view.CharacterController.enabled = false;
+        transform.position = position;
+        _view.CharacterController.enabled = true;
+
+        _view.Head.localEulerAngles = Vector3.zero;
+    }
 }

@@ -285,5 +285,15 @@ namespace StarterAssets
         {
 			_input.sprint = newSprintState;
         }
-    }
+
+		public void Initialize(Vector3 position)
+        {
+			_controller.enabled = false;
+			transform.position = position;
+			_controller.enabled = true;
+
+			_cinemachineTargetPitch = 0;
+			CinemachineCameraTarget.transform.localRotation = Quaternion.Euler(_cinemachineTargetPitch, 0.0f, 0.0f);
+		}
+	}
 }

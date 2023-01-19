@@ -27,6 +27,10 @@ namespace Game.States
             _context.ApplyInstall();
 
             settingsManager.ApplyAll();
+            
+            var audioManager = _context.Get<AudioManager>();
+            audioManager.FindUserMusicFiles();
+            audioManager.LoadUserAudioClips();
 
             GameState next = GetNextState();
             _gameStateManager.SwitchToState(next);

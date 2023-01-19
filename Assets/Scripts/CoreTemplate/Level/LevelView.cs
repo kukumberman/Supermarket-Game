@@ -10,6 +10,15 @@ namespace Game.Level
         public GameObject PlayerController;
 
         [SerializeField]
+        public Transform StartPoint;
+
+        [SerializeField]
+        public GameObject CinematicCameraHolder;
+
+        [SerializeField]
+        public GameObject ItemsContainerPrefab;
+
+        [SerializeField]
         public LayerMask InteractableItemLayerMask;
 
         [SerializeField]

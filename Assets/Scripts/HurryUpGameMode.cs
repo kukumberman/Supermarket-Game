@@ -182,5 +182,7 @@ public sealed class HurryUpGameMode : GameMode
         {
             _hudManager.HideAdditional<HurryUpViewMediator>();
         }
+
+        _hudManager.HideAdditional<HurryUpEndViewMediator>();
     }
 }

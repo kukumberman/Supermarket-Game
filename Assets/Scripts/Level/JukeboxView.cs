@@ -79,6 +79,8 @@ public sealed class JukeboxView : MonoBehaviour
 
     public void AddUserClips(IEnumerable<AudioClip> clips)
     {
+        _userClips.Clear();
+
         _userClips.AddRange(clips);
 
         UpdateVisual();

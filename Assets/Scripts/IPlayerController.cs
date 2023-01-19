@@ -11,4 +11,6 @@ public interface IPlayerController
     public void JumpInput(bool newJumpState);
 
     public void SprintInput(bool newSprintState);
+
+    public void Initialize(Vector3 position);
 }

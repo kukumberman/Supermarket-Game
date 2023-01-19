@@ -28,6 +28,8 @@ public sealed class GameplayState : GameState
 
     private JukeboxView[] _jukeboxes;
 
+    private GameObject _itemsContainer;
+
     //test - jitter in fixed update, not sure why, use default update
     private bool _updateGrabInFixedUpdate = false;
 
@@ -72,18 +74,35 @@ public sealed class GameplayState : GameState
 
         SubscribeToJukeboxes();
 
-        DownloadUserMusic();
-
         _inputManager.SetInputType(GetDefaultInputType());
+        _inputManager.InputEnabled = true;
+
+        if (_inputManager.CurrentInputType == InputType.Keyboard)
+        {
+            _inputManager.MouseVisible = false;
+        }
 
         _currentGameMode.Initialize();
+
+        SpawnPlayer();
+        SpawnEnvironment();
+
+        _audioManager.OnUserMusicDownloaded += AudioManager_OnUserMusicDownloaded;
+        if (_audioManager.IsUserMusicDownloaded)
+        {
+            AudioManager_OnUserMusicDownloaded();
+        }
     }
 
     public override void Dispose()
     {
+        _audioManager.OnUserMusicDownloaded -= AudioManager_OnUserMusicDownloaded;
+
+        Object.Destroy(_itemsContainer);
+
         _currentGameMode.Dispose();
 
-        UnsubscribeToJukeboxes();
+        UnsubscribeFromJukeboxes();
 
         _interactManager.OnInteracted -= InteractManager_OnInteracted;
 
@@ -91,6 +110,11 @@ public sealed class GameplayState : GameState
 
         _timer.TICK -= Timer_TICK;
         _timer.FIXED_TICK -= Timer_FIXED_TICK;
+
+        if (_hudManager.IsShowed<MobileControlsMediator>())
+        {
+            _hudManager.HideAdditional<MobileControlsMediator>();
+        }
     }
 
     private void Timer_TICK()
@@ -200,13 +224,13 @@ public sealed class GameplayState : GameState
 
     private void SubscribeToJukeboxes()
     {
-        foreach (var item in Object.FindObjectsOfType<JukeboxView>())
+        foreach (var item in _jukeboxes)
         {
             item.OnHelpClicked += Jukebox_OnHelpClicked;
         }
     }
 
-    private void UnsubscribeToJukeboxes()
+    private void UnsubscribeFromJukeboxes()
     {
         foreach (var item in _jukeboxes)
         {
@@ -224,10 +248,8 @@ public sealed class GameplayState : GameState
         _hudManager.ShowAdditional<JukeboxHelpViewMediator>();
     }
 
-    private async void DownloadUserMusic()
+    private void AudioManager_OnUserMusicDownloaded()
     {
-        await _audioManager.LoadUserAudioClips();
-
         foreach (var item in _jukeboxes)
         {
             item.AddUserClips(_audioManager.UserClips);
@@ -274,5 +296,25 @@ public sealed class GameplayState : GameState
                 Debug.LogWarning($"GameplayState - mode for [{modeType}] not implemented, used [EndlessGameMode] instead");
                 return new EndlessGameMode();
         }
+    }
+
+    private void SpawnEnvironment()
+    {
+        var position = _levelView.ItemsContainerPrefab.transform.position;
+        _itemsContainer = Object.Instantiate(_levelView.ItemsContainerPrefab, position, Quaternion.identity);
+        _itemsContainer.SetActive(true);
+    }
+
+    private void SpawnPlayer()
+    {
+        _levelView.CinematicCameraHolder.SetActive(false);
+
+        var point = _levelView.StartPoint;
+
+        var player = _levelView.PlayerController;
+
+        player.transform.rotation = point.rotation;
+
+        _player.Initialize(point.position);
     }
 }
