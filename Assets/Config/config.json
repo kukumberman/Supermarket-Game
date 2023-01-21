@@ -1,6 +1,6 @@
 {
   "Gameplay": {
-    "SecondsPerRound": 10
+    "SecondsPerRound": 59
   },
   "Settings": {
     "FovDefault": 69,
@@ -10,6 +10,7 @@
     "LookSensitivityMin": 0.1,
     "LookSensitivityMax": 2.0
   },
+  "RandomizeItemLists": true,
   "ItemLists": [
     [ 
       { "ItemType": "Apple", "AmountNeeded": 5 }

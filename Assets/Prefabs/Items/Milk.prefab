@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 6350684081924362049}
   - component: {fileID: -8856035496705130488}
   - component: {fileID: 6050182717742901615}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Milk
   m_TagString: Untagged
   m_Icon: {fileID: 0}

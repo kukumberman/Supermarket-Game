@@ -1,0 +1,46 @@
+{
+  "Gameplay": {
+    "SecondsPerRound": 10
+  },
+  "Settings": {
+    "FovDefault": 69,
+    "FovMin": 60,
+    "FovMax": 90,
+    "LookSensitivityDefault": 1.0,
+    "LookSensitivityMin": 0.1,
+    "LookSensitivityMax": 2.0
+  },
+  "RandomizeItemLists": false,
+  "ItemLists": [
+    [ 
+      { "ItemType": "Apple", "AmountNeeded": 5 }
+    ],
+    [
+      { "ItemType": "Mivina", "AmountNeeded": 2 },
+      { "ItemType": "Water", "AmountNeeded": 1 }
+    ],
+    [ 
+      { "ItemType": "Beer", "AmountNeeded": 3 }
+    ],
+    [
+      { "ItemType": "Chips", "AmountNeeded": 1 },
+      { "ItemType": "Beer", "AmountNeeded": 1 }
+    ],
+    [
+      { "ItemType": "Bread", "AmountNeeded": 1 },
+      { "ItemType": "Cheese", "AmountNeeded": 1 },
+      { "ItemType": "Potato", "AmountNeeded": 1 }
+    ],
+    [
+      { "ItemType": "Milk", "AmountNeeded": 1 },
+      { "ItemType": "Flakes", "AmountNeeded": 1 }
+    ],
+    [
+      { "ItemType": "Yogurt", "AmountNeeded": 1 },
+      { "ItemType": "Chocolate", "AmountNeeded": 1 }
+    ],
+    [
+      { "ItemType": "Gum", "AmountNeeded": 1 }
+    ]
+  ]
+}

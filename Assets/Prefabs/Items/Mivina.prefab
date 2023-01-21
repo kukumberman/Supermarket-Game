@@ -98,7 +98,7 @@ GameObject:
   - component: {fileID: -6162415339456132201}
   - component: {fileID: 5468575979908624733}
   - component: {fileID: -4626643700243253276}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Mivina
   m_TagString: Untagged
   m_Icon: {fileID: 0}

@@ -98,7 +98,7 @@ GameObject:
   - component: {fileID: 1649982710080932054}
   - component: {fileID: -7658700829456283166}
   - component: {fileID: 7286096102867829311}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Beer
   m_TagString: Untagged
   m_Icon: {fileID: 0}

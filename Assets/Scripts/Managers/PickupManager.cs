@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Game.Config;
+using Game.Utilities;
 using Injection;
 using System.Collections.Generic;
 using Newtonsoft.Json;
@@ -42,9 +43,18 @@ public sealed class PickupManager
 
     public readonly List<ItemToPickup> CurrentItemList = new List<ItemToPickup>();
 
+    private readonly List<List<ConfigItemToPickup>> _itemLists = new();
+
     public void Initialize()
     {
-        var cfgItems = _gameConfig.ItemLists[_currentListIndex];
+        _itemLists.AddRange(_gameConfig.ItemLists);
+
+        if (_gameConfig.RandomizeItemLists)
+        {
+            _itemLists.Shuffle(new Random(DateTime.Now.Second));
+        }
+
+        var cfgItems = _itemLists[_currentListIndex];
         FillItemList(cfgItems);
 
         _interactManager.OnInteracted += InteractableManager_OnInteracted;
@@ -102,8 +112,8 @@ public sealed class PickupManager
         var allCompleted = CurrentItemList.All(item => item.IsCompleted());
         if (allCompleted)
         {
-            _currentListIndex = (_currentListIndex + 1) % _gameConfig.ItemLists.Count;
-            var cfgItems = _gameConfig.ItemLists[_currentListIndex];
+            _currentListIndex = (_currentListIndex + 1) % _itemLists.Count;
+            var cfgItems = _itemLists[_currentListIndex];
 
             FillItemList(cfgItems);
 

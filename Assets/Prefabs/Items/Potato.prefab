@@ -98,7 +98,7 @@ GameObject:
   - component: {fileID: -3886569560616882235}
   - component: {fileID: 5970679912365672506}
   - component: {fileID: 5762905082534175501}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Potato
   m_TagString: Untagged
   m_Icon: {fileID: 0}

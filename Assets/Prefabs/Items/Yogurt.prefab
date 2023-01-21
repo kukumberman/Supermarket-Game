@@ -98,7 +98,7 @@ GameObject:
   - component: {fileID: 6202936650630113062}
   - component: {fileID: -7087921781461841265}
   - component: {fileID: 3887631122309782196}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Yogurt
   m_TagString: Untagged
   m_Icon: {fileID: 0}

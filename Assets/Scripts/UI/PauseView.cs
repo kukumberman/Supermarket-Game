@@ -10,26 +10,35 @@ using UnityEngine.UI;
 public sealed class PauseView : BaseHud
 {
     public event Action OnContinueClicked;
+    public event Action OnSettingsClicked;
     public event Action OnMenuClicked;
 
     [SerializeField] private Button _btnContinue;
+    [SerializeField] private Button _btnSettings;
     [SerializeField] private Button _btnMenu;
 
     protected override void OnEnable()
     {
         _btnContinue.onClick.AddListener(ButtonContinueClickHandler);
+        _btnSettings.onClick.AddListener(ButtonSettingsClickHandler);
         _btnMenu.onClick.AddListener(ButtonMenuClickHandler);
     }
 
     protected override void OnDisable()
     {
         _btnContinue.onClick.RemoveListener(ButtonContinueClickHandler);
+        _btnSettings.onClick.RemoveListener(ButtonSettingsClickHandler);
         _btnMenu.onClick.RemoveListener(ButtonMenuClickHandler);
     }
 
     private void ButtonContinueClickHandler()
     {
         OnContinueClicked.SafeInvoke();
+    }
+
+    private void ButtonSettingsClickHandler()
+    {
+        OnSettingsClicked.SafeInvoke();
     }
 
     private void ButtonMenuClickHandler()
@@ -56,6 +65,7 @@ public sealed class PauseViewMediator : Mediator<PauseView>
     protected override void Show()
     {
         _view.OnMenuClicked += View_OnMenuClicked;
+        _view.OnSettingsClicked += View_OnSettingsClicked;
         _view.OnContinueClicked += View_OnContinueClicked;
         
         _pauseManager.IsPaused = true;
@@ -74,6 +84,7 @@ public sealed class PauseViewMediator : Mediator<PauseView>
     protected override void Hide()
     {
         _view.OnMenuClicked -= View_OnMenuClicked;
+        _view.OnSettingsClicked -= View_OnSettingsClicked;
         _view.OnContinueClicked -= View_OnContinueClicked;
 
         _pauseManager.IsPaused = false;
@@ -89,6 +100,11 @@ public sealed class PauseViewMediator : Mediator<PauseView>
     private void View_OnContinueClicked()
     {
         HideSelf();
+    }
+
+    private void View_OnSettingsClicked()
+    {
+        _hudManager.ShowAdditional<SettingsViewMediator>();
     }
 
     private void View_OnMenuClicked()

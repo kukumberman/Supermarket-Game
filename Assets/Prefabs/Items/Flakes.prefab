@@ -15,7 +15,7 @@ GameObject:
   - component: {fileID: 364998847650013840}
   - component: {fileID: -7902377472432206188}
   - component: {fileID: 7160476242061190071}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Flakes
   m_TagString: Untagged
   m_Icon: {fileID: 0}
