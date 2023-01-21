@@ -193,8 +193,8 @@ public sealed class JukeboxView : MonoBehaviour
 
     private void Play()
     {
+        _audio.Stop();
         _audio.clip = _activeClips[_currentIndex];
-        _audio.time = 0;
         _audio.Play();
     }
 
