@@ -75,6 +75,7 @@ public sealed class AudioManager : MonoBehaviour
 
         if (!Directory.Exists(directory))
         {
+            Directory.CreateDirectory(directory);
             return;
         }
 
