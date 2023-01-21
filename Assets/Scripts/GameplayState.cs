@@ -96,6 +96,7 @@ public sealed class GameplayState : GameState
 
     public override void Dispose()
     {
+        _audioManager.StopBackground();
         _audioManager.OnUserMusicDownloaded -= AudioManager_OnUserMusicDownloaded;
 
         Object.Destroy(_itemsContainer);
@@ -235,6 +236,7 @@ public sealed class GameplayState : GameState
         foreach (var item in _jukeboxes)
         {
             item.OnHelpClicked -= Jukebox_OnHelpClicked;
+            item.Dispose();
         }
     }
 

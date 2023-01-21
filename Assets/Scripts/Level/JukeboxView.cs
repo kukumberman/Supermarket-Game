@@ -86,6 +86,11 @@ public sealed class JukeboxView : MonoBehaviour
         UpdateVisual();
     }
 
+    public void Dispose()
+    {
+        _audio.Stop();
+    }
+
     public void DisplayHelp()
     {
         OnHelpClicked.SafeInvoke();

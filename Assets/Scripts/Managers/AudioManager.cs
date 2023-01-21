@@ -45,6 +45,11 @@ public sealed class AudioManager : MonoBehaviour
         _background.Play();
     }
 
+    public void StopBackground()
+    {
+        _background.Stop();
+    }
+
     public string GetMusicDirectoryPath()
     {
         return Path.Combine(Application.persistentDataPath, "Music");
