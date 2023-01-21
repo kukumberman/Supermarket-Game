@@ -96,6 +96,13 @@ public sealed class JukeboxView : MonoBehaviour
         OnHelpClicked.SafeInvoke();
     }
     
+    [ContextMenu(nameof(GoForwardToEnd))]
+    private void GoForwardToEnd()
+    {
+        var offsetInSeconds = 3;
+        _audio.time = _audio.clip.length - offsetInSeconds;
+    }
+
     [ContextMenu(nameof(SetNext))]
     public void SetNext()
     {
@@ -187,6 +194,7 @@ public sealed class JukeboxView : MonoBehaviour
     private void Play()
     {
         _audio.clip = _activeClips[_currentIndex];
+        _audio.time = 0;
         _audio.Play();
     }
 
