@@ -1847,6 +1847,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4568899755859983841, guid: c10845a8cf65de04e8f35380898ddf05, type: 3}
+      propertyPath: _clips.Array.data[0]
+      value: 
+      objectReference: {fileID: 8300000, guid: 7b1c791d1a7ef8f46adc8b81f6c2aa44, type: 3}
+    - target: {fileID: 4568899755859983841, guid: c10845a8cf65de04e8f35380898ddf05, type: 3}
+      propertyPath: _clips.Array.data[1]
+      value: 
+      objectReference: {fileID: 8300000, guid: 19aa44278efe5bd49837a2e76771726b, type: 3}
+    - target: {fileID: 4568899755859983841, guid: c10845a8cf65de04e8f35380898ddf05, type: 3}
+      propertyPath: _clips.Array.data[2]
+      value: 
+      objectReference: {fileID: 8300000, guid: eea2f70fb2219334db78803b37b3a24a, type: 3}
     - target: {fileID: 4568899755859983847, guid: c10845a8cf65de04e8f35380898ddf05, type: 3}
       propertyPath: m_Name
       value: Jukebox Modern
