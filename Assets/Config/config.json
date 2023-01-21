@@ -34,13 +34,6 @@
     [
       { "ItemType": "Milk", "AmountNeeded": 1 },
       { "ItemType": "Flakes", "AmountNeeded": 1 }
-    ],
-    [
-      { "ItemType": "Yogurt", "AmountNeeded": 1 },
-      { "ItemType": "Chocolate", "AmountNeeded": 1 }
-    ],
-    [
-      { "ItemType": "Gum", "AmountNeeded": 1 }
     ]
   ]
 }
