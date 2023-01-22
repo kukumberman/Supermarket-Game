@@ -42,7 +42,7 @@ public sealed class HurryUpView : BaseHudWithModel<HurryUpViewModel>
         const int degreesPerSecond = 360 / 60;
 
         float angle = Model.SecondsLeft * degreesPerSecond;
-        _arrowPointer.rotation = Quaternion.AngleAxis(-angle, Vector3.forward);
+        _arrowPointer.localRotation = Quaternion.AngleAxis(-angle, Vector3.forward);
     }
 
     private static string FormatSeconds(int seconds)
