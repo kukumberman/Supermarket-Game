@@ -100,7 +100,7 @@ namespace StarterAssets
 
         public Camera Camera => _camera;
 
-		private void Start()
+		private void Awake()
 		{
 			_controller = GetComponent<CharacterController>();
 #if ENABLE_INPUT_SYSTEM && STARTER_ASSETS_PACKAGES_CHECKED
