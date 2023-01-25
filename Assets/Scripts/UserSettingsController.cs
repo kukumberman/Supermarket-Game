@@ -38,7 +38,7 @@ public sealed class UserSettingsController
 
         if (settings.MusicEnabled)
         {
-            var volume = Mathf.Lerp(kAudioMixerMutedValue, kAudioMixerDefaultValue, settings.MusicVolume);
+            var volume = ConvertToAudioMixer(settings.MusicVolume);
             mixer.SetFloat(kAudioMusicVolumeName, volume);
         }
         else
@@ -48,7 +48,7 @@ public sealed class UserSettingsController
 
         if (settings.SoundEnabled)
         {
-            var volume = Mathf.Lerp(kAudioMixerMutedValue, kAudioMixerDefaultValue, settings.SoundVolume);
+            var volume = ConvertToAudioMixer(settings.SoundVolume);
             mixer.SetFloat(kAudioSoundVolumeName, volume);
         }
         else
@@ -72,5 +72,21 @@ public sealed class UserSettingsController
         {
             graphy.SetActive(true);
         }
+    }
+
+    private static float ConvertToAudioMixer(float value01)
+    {
+        return LogarithmicIsBetter(value01);
+    }
+
+    private static float LinearKindaWrong(float value01)
+    {
+        return Mathf.Lerp(kAudioMixerMutedValue, kAudioMixerDefaultValue, value01);
+    }
+
+    private static float LogarithmicIsBetter(float value01)
+    {
+        float value = Mathf.Clamp(value01, (float)1e-6, 1);
+        return Mathf.Log10(value) * 20;
     }
 }
