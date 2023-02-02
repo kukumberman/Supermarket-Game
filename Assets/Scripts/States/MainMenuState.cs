@@ -11,12 +11,18 @@ public sealed class MainMenuState : GameState
     public override void Initialize()
     {
         _levelView.CinematicCameraHolder.SetActive(true);
+        
+        _levelView.PlayerController.SetActive(false);
+        _levelView.SimpleCharacter.SetActive(true);
 
         _hudManager.ShowAdditional<MainMenuViewMediator>();
     }
 
     public override void Dispose()
     {
+        _levelView.PlayerController.SetActive(true);
+        _levelView.SimpleCharacter.SetActive(false);
+
         _hudManager.HideAdditional<MainMenuViewMediator>();
     }
 }

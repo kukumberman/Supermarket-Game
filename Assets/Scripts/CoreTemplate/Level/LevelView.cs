@@ -7,6 +7,9 @@ namespace Game.Level
     public sealed class LevelView : BehaviourComponent
     {
         [SerializeField]
+        public GameObject SimpleCharacter;
+
+        [SerializeField]
         public GameObject PlayerController;
 
         [SerializeField]
