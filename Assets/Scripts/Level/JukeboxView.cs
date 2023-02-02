@@ -5,6 +5,8 @@ using Text = TMPro.TextMeshPro;
 
 public sealed class JukeboxView : MonoBehaviour
 {
+    private const float kEndThreshold = 1e-1f;
+
     public event Action OnHelpClicked;
 
     [SerializeField]
@@ -61,8 +63,9 @@ public sealed class JukeboxView : MonoBehaviour
     {
         if (_autoPlayNext)
         {
-            if (_audio.time >= _activeClips[_currentIndex].length)
+            if (_audio.time >= _audio.clip.length - kEndThreshold)
             {
+                Debug.Log("Setting next");
                 SetNext();
             }
         }
@@ -100,7 +103,9 @@ public sealed class JukeboxView : MonoBehaviour
     private void GoForwardToEnd()
     {
         var offsetInSeconds = 3;
-        _audio.time = _audio.clip.length - offsetInSeconds;
+        var time = _audio.clip.length - offsetInSeconds;
+        time = Mathf.Max(0, time);
+        _audio.time = time;
     }
 
     [ContextMenu(nameof(SetNext))]
@@ -194,6 +199,7 @@ public sealed class JukeboxView : MonoBehaviour
     private void Play()
     {
         _audio.Stop();
+        _audio.time = 0;
         _audio.clip = _activeClips[_currentIndex];
         _audio.Play();
     }
