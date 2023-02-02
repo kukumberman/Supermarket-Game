@@ -328,7 +328,10 @@ MonoBehaviour:
           m_BoolArgument: 0
         m_CallState: 2
   _blackListedCountries:
-  - Russia
+  - RU
+  _debugBlackListedCountries:
+  - Turkey
+  - TR
 --- !u!4 &629089584
 Transform:
   m_ObjectHideFlags: 0

@@ -15,11 +15,14 @@ public sealed class IpAddressValidator : MonoBehaviour
     [SerializeField]
     private List<string> _blackListedCountries;
 
+    [SerializeField]
+    private List<string> _debugBlackListedCountries;
+
     private void Start()
     {
         if (Debug.isDebugBuild)
         {
-            _blackListedCountries.Add("Turkey");
+            _blackListedCountries.AddRange(_debugBlackListedCountries);
         }
 
         StartCoroutine(DoRequest());
@@ -29,6 +32,9 @@ public sealed class IpAddressValidator : MonoBehaviour
     {
         // "http://ip-api.com/json"
         var url = Encoding.UTF8.GetString(Convert.FromBase64String("aHR0cDovL2lwLWFwaS5jb20vanNvbg=="));
+
+        // "https://api.country.is/"
+        url = Encoding.UTF8.GetString(Convert.FromBase64String("aHR0cHM6Ly9hcGkuY291bnRyeS5pcy8="));
 
         using (var request = UnityWebRequest.Get(url))
         {
