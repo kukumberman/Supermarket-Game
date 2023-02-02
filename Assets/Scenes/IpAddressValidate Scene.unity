@@ -327,8 +327,11 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+  _allowOnProtocolError: 1
+  _allowOnConnectionError: 1
   _blackListedCountries:
   - RU
+  - Russia
   _debugBlackListedCountries:
   - Turkey
   - TR

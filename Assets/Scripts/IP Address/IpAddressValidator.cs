@@ -13,6 +13,12 @@ public sealed class IpAddressValidator : MonoBehaviour
     private UnityEvent OnValidated;
 
     [SerializeField]
+    private bool _allowOnProtocolError;
+
+    [SerializeField]
+    private bool _allowOnConnectionError;
+
+    [SerializeField]
     private List<string> _blackListedCountries;
 
     [SerializeField]
@@ -65,6 +71,16 @@ public sealed class IpAddressValidator : MonoBehaviour
                 Debug.Log(request.result);
                 Debug.Log(request.error);
                 Debug.Log(request.downloadHandler.text);
+
+                if (request.result == UnityWebRequest.Result.ProtocolError && _allowOnProtocolError)
+                {
+                    OnValidated.Invoke();
+                }
+
+                if (request.result == UnityWebRequest.Result.ConnectionError && _allowOnConnectionError)
+                {
+                    OnValidated.Invoke();
+                }
             }
         }
     }
