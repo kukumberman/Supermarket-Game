@@ -1,0 +1,84 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Networking;
+using UnityEngine.Events;
+using Newtonsoft.Json.Linq;
+using System.Text;
+
+public sealed class IpAddressValidator : MonoBehaviour
+{
+    [SerializeField]
+    private UnityEvent OnValidated;
+
+    [SerializeField]
+    private List<string> _blackListedCountries;
+
+    private void Start()
+    {
+        if (Debug.isDebugBuild)
+        {
+            _blackListedCountries.Add("Turkey");
+        }
+
+        StartCoroutine(DoRequest());
+    }
+
+    private IEnumerator DoRequest()
+    {
+        // "http://ip-api.com/json"
+        var url = Encoding.UTF8.GetString(Convert.FromBase64String("aHR0cDovL2lwLWFwaS5jb20vanNvbg=="));
+
+        using (var request = UnityWebRequest.Get(url))
+        {
+            yield return request.SendWebRequest();
+
+            if (request.result == UnityWebRequest.Result.Success)
+            {
+                var json = request.downloadHandler.text;
+
+                if (Debug.isDebugBuild)
+                {
+                    Debug.Log(json);
+                }
+
+                var allowed = Validate(json);
+                
+                if (allowed)
+                {
+                    OnValidated.Invoke();
+                }
+                else
+                {
+                    Debug.LogWarning("Validation failed");
+                }
+            }
+            else
+            {
+                Debug.Log(request.result);
+                Debug.Log(request.error);
+                Debug.Log(request.downloadHandler.text);
+            }
+        }
+    }
+
+    private bool Validate(string json)
+    {
+        var jsonObject = JObject.Parse(json);
+
+        if (!jsonObject.TryGetValue("country", out var countryToken))
+        {
+            return false;
+        }
+
+        var countryName = countryToken.ToObject<string>();
+
+        if (_blackListedCountries.Contains(countryName))
+        {
+            return false;
+        }
+
+        return true;
+    }
+}
