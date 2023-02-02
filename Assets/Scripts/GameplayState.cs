@@ -63,8 +63,6 @@ public sealed class GameplayState : GameState
         _context.Install(new MobileControlsManager());
         _context.ApplyInstall();
 
-        _audioManager.PlayBackground();
-
         _timer.TICK += Timer_TICK;
         _timer.FIXED_TICK += Timer_FIXED_TICK;
 
@@ -96,7 +94,8 @@ public sealed class GameplayState : GameState
 
     public override void Dispose()
     {
-        _audioManager.StopBackground();
+        _interactManager.Dispose();
+
         _audioManager.OnUserMusicDownloaded -= AudioManager_OnUserMusicDownloaded;
 
         Object.Destroy(_itemsContainer);

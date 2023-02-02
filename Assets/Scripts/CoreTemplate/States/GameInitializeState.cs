@@ -32,6 +32,8 @@ namespace Game.States
             audioManager.FindUserMusicFiles();
             audioManager.LoadUserAudioClips();
 
+            audioManager.PlayBackground();
+
             GameState next = GetNextState();
             _gameStateManager.SwitchToState(next);
         }

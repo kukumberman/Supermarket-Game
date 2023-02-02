@@ -40,6 +40,14 @@ public sealed class InteractManager : IInteractor
         _interactableLayerMask = layerMask;
     }
 
+    public void Dispose()
+    {
+        if (_interactableItemTarget != null)
+        {
+            _interactableItemTarget.Deselect();
+        }
+    }
+
     public void DoUpdate()
     {
         _screenCenter.x = Screen.width * 0.5f;
