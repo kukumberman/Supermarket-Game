@@ -1,12 +1,12 @@
 using System;
 using Core;
-using Game.Config;
 using Game.Core;
 using Game.Core.UI;
-using Game.Domain;
 using Game.Managers;
 using Game.UI.Hud;
 using Injection;
+using Supermarket;
+using Supermarket.Config;
 using UnityEngine;
 using UnityEngine.UI;
 using Text = TMPro.TextMeshProUGUI;
@@ -195,11 +195,11 @@ public sealed class SettingsView : BaseHudWithModel<SettingsModel>
 
 public sealed class SettingsViewMediator : Mediator<SettingsView>
 {
-    [Inject] private GameConfig _config;
-    [Inject] private GameModel _gameModel;
+    [Inject] private SupermarketGameConfig _config;
+    [Inject] private SupermarketGameModel _gameModel;
     [Inject] private HudManager _hudManager;
     [Inject] private Timer _timer;
-    [Inject] private UserSettingsController _userSettingsController;
+    [Inject] private SettingsManager _settingsManager;
 
     private SettingsModel _settingsModel;
 
@@ -262,7 +262,7 @@ public sealed class SettingsViewMediator : Mediator<SettingsView>
 
             _gameModel.Save();
 
-            _userSettingsController.ApplyAll();
+            _settingsManager.ApplyAll();
         }
     }
 

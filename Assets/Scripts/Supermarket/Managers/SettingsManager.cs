@@ -1,9 +1,9 @@
-﻿using Game.Domain;
-using Game.Level;
-using Injection;
+﻿using Injection;
+using Supermarket;
+using Supermarket.Level;
 using UnityEngine;
 
-public sealed class UserSettingsController
+public sealed class SettingsManager
 {
     private const float kAudioMixerMutedValue = -80;
     private const float kAudioMixerDefaultValue = 0;
@@ -13,7 +13,7 @@ public sealed class UserSettingsController
 
     [Inject] private LevelView _levelView;
     [Inject] private AudioManager _audioManager;
-    [Inject] private GameModel _gameModel;
+    [Inject] private SupermarketGameModel _gameModel;
 
     public void ApplyAll()
     {

@@ -6,20 +6,8 @@ using UnityEngine;
 
 namespace Game
 {
-    public enum StateType
-    {
-        Menu,
-        Gameplay,
-    }
-
     public sealed class GameStartBehaviour : MonoBehaviour
     {
-        [SerializeField] public TextAsset Config;
-
-        [SerializeField] public bool OverrideInitialState;
-        [SerializeField] public GameModeType GameModeType;
-        [SerializeField] public StateType InitialState;
-
         private Timer _timer;
 
         public Context Context { get; private set; }
@@ -45,7 +33,8 @@ namespace Game
             context.Install(_timer);
             context.ApplyInstall();
 
-            context.Get<GameStateManager>().SwitchToState(typeof(GameInitializeState));
+            var nextState = typeof(Supermarket.States.GameInitializeState);
+            context.Get<GameStateManager>().SwitchToState(nextState);
 
             Context = context;
         }

@@ -1,10 +1,8 @@
-﻿using Core;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
-namespace Game.Level
+namespace Supermarket.Level
 {
-    public sealed class LevelView : BehaviourComponent
+    public sealed class LevelView : MonoBehaviour
     {
         [SerializeField]
         public GameObject SimpleCharacter;

@@ -1,6 +1,6 @@
 using System;
-using Game.Domain;
 using Injection;
+using Supermarket;
 using UnityEngine;
 
 public enum InputType
@@ -25,7 +25,7 @@ public sealed class InputManager
     private const string MouseHorizontalAxisName = "Mouse X";
     private const string MouseVerticalAxisName = "Mouse Y";
 
-    [Inject] private GameModel _gameModel;
+    [Inject] private SupermarketGameModel _gameModel;
 
     private InputType _inputType;
 

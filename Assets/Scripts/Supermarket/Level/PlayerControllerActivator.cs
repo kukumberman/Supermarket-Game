@@ -1,4 +1,4 @@
-using Game.Level;
+using Supermarket.Level;
 using UnityEngine;
 
 [ExecuteInEditMode]

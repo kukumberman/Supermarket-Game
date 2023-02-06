@@ -1,9 +1,9 @@
 using Game.Core;
-using Game.Config;
 using Game.Managers;
 using Game.States;
 using Injection;
 using UnityEngine;
+using Supermarket.Config;
 
 public class GameMode : GameState
 {
@@ -48,7 +48,7 @@ public sealed class HurryUpGameMode : GameMode
     [Inject] private Context _context;
     [Inject] private HudManager _hudManager;
     [Inject] private Timer _timer;
-    [Inject] private GameConfig _gameConfig;
+    [Inject] private SupermarketGameConfig _gameConfig;
     [Inject] private PauseManager _pauseManager;
 
     private PickupManager _pickupManager;

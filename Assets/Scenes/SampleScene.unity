@@ -815,6 +815,7 @@ GameObject:
   - component: {fileID: 773626065}
   - component: {fileID: 773626064}
   - component: {fileID: 773626066}
+  - component: {fileID: 773626067}
   m_Layer: 0
   m_Name: Entry Point
   m_TagString: Untagged
@@ -834,10 +835,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 74a2b0eb028e83e479a89fc825d7f19c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  Config: {fileID: 4900000, guid: 57666110399b3a6479b840f129c0ab02, type: 3}
-  OverrideInitialState: 0
-  GameModeType: 0
-  InitialState: 0
 --- !u!4 &773626063
 Transform:
   m_ObjectHideFlags: 0
@@ -904,6 +901,22 @@ MonoBehaviour:
   _background: {fileID: 1740737538}
   _bubblePop: {fileID: 592004652}
   AudioMixer: {fileID: 24100000, guid: 78e48fcb3d536f04cb2eab97a5c8a8e7, type: 2}
+--- !u!114 &773626067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 773626061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd8cec989d4038743b0c2152d1285fe5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  Config: {fileID: 4900000, guid: 57666110399b3a6479b840f129c0ab02, type: 3}
+  OverrideInitialState: 0
+  GameModeType: 0
+  InitialState: 0
 --- !u!1 &776898357
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,11 +1,11 @@
 using System;
 using System.Linq;
-using Game.Config;
 using Game.Utilities;
 using Injection;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Converters;
+using Supermarket.Config;
 
 public sealed class ConfigItemToPickup
 {
@@ -36,7 +36,7 @@ public sealed class PickupManager
     public event Action OnItemListGenerated;
     public event Action OnItemPickup;
 
-    [Inject] private GameConfig _gameConfig;
+    [Inject] private SupermarketGameConfig _gameConfig;
     [Inject] private InteractManager _interactManager;
 
     private int _currentListIndex = 0;

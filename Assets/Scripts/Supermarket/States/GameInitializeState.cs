@@ -1,26 +1,29 @@
-﻿using Game.Config;
+﻿using Game;
 using Game.Domain;
+using Game.States;
 using Injection;
 using Newtonsoft.Json;
+using Supermarket.Config;
+using Supermarket.Enums;
 
-namespace Game.States
+namespace Supermarket.States
 {
     public sealed class GameInitializeState : GameState
     {
-        [Inject] private GameStartBehaviour _game;
+        [Inject] private SupermarketStartBehaviour _game;
         [Inject] private GameStateManager _gameStateManager;
         [Inject] private Context _context;
 
-        private GameConfig _config;
+        private SupermarketGameConfig _config;
 
         public override void Initialize()
         {
-            _config = JsonConvert.DeserializeObject<GameConfig>(_game.Config.text);
+            _config = JsonConvert.DeserializeObject<SupermarketGameConfig>(_game.Config.text);
             _context.Install(_config);
-            _context.Install(GameModel.Load(_config));
+            _context.Install(GameModel.Load<SupermarketGameModel>(_config));
             _context.ApplyInstall();
 
-            var settingsManager = new UserSettingsController();
+            var settingsManager = new SettingsManager();
 
             _context.Install(new InputManager());
             _context.Install(settingsManager);

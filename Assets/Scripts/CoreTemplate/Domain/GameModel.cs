@@ -1,54 +1,40 @@
 ﻿using System;
 using Core;
-using Game.Config;
 using Game.Core;
+using Game.Config;
 using Newtonsoft.Json;
 using UnityEngine;
 
 namespace Game.Domain
 {
-    public sealed class GameModel : Observable
+    public abstract class GameModel : Observable
     {
         private const string SAVE_KEY = "model";
-
-        public UserSettings Settings;
 
         //test
         private static readonly ISaveSystem SAVE_SYSTEM = new FileSaveSystem();
 
-        private static void PopulateDefaultModel(GameModel model, GameConfig config)
-        {
-            model.Settings = new UserSettings()
-            {
-                AdvancedDebug = false,
-                Fov = config.Settings.FovDefault,
-                LookSensitivity = config.Settings.LookSensitivityDefault,
-                SoundEnabled = true,
-                MusicEnabled = true,
-                SoundVolume = 1f,
-                MusicVolume = 1f,
-            };
-        }
+        protected abstract void PopulateDefaultModel(GameConfig config);
 
-        public static GameModel Load(GameConfig config)
+        public static T Load<T>(GameConfig config) where T : GameModel
         {
-            GameModel result = new GameModel();
+            T result = default;
 
             try
             {
                 var data = SAVE_SYSTEM.GetString(SAVE_KEY);
                 if (string.IsNullOrEmpty(data))
                 {
-                    PopulateDefaultModel(result, config);
+                    result.PopulateDefaultModel(config);
 
                     return result;
                 }
 
-                result = JsonConvert.DeserializeObject<GameModel>(data);
+                result = JsonConvert.DeserializeObject<T>(data);
             }
             catch (Exception e)
             {
-                PopulateDefaultModel(result, config);
+                result.PopulateDefaultModel(config);
 
                 Logger.LogException(e);
             }
