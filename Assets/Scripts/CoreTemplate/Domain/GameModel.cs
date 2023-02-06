@@ -18,7 +18,7 @@ namespace Game.Domain
 
         public static T Load<T>(GameConfig config) where T : GameModel
         {
-            T result = default;
+            T result = Activator.CreateInstance<T>();
 
             try
             {
